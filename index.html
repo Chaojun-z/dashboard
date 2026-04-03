@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>朝珺 · 个人系统</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── Shell ── */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --shell-bg:#F7F6F3;
+  --shell-nav:#FFFFFF;
+  --shell-border:#E8E5E0;
+  --shell-text:#1A1A1A;
+  --shell-muted:#9E9890;
+  --shell-accent:#C85A3A;
+  --shell-accent-light:#FEF0EC;
+  --r:10px;--rl:14px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --shell-bg:#161514;
+  --shell-nav:#1E1D1B;
+  --shell-border:#333130;
+  --shell-text:#E8E5E0;
+  --shell-muted:#6B6560;
+  --shell-accent:#E07050;
+  --shell-accent-light:#2D1F1A;
+}}
+html,body{height:100%;font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--shell-bg);color:var(--shell-text)}
+
+/* ── Top nav ── */
+.shell-nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:52px;background:var(--shell-nav);
+  border-bottom:0.5px solid var(--shell-border);
+  display:flex;align-items:center;padding:0 20px;gap:6px;
+}
+.shell-logo{font-size:15px;font-weight:500;margin-right:16px;white-space:nowrap;letter-spacing:-0.3px}
+.shell-logo em{color:var(--shell-accent);font-style:normal}
+.nav-tab{
+  padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;
+  cursor:pointer;border:none;background:none;color:var(--shell-muted);
+  font-family:inherit;transition:all 0.15s;white-space:nowrap;
+}
+.nav-tab:hover{color:var(--shell-text);background:var(--shell-accent-light)}
+.nav-tab.active{background:var(--shell-accent);color:#fff}
+
+/* ── Panels ── */
+.shell-content{margin-top:52px;min-height:calc(100vh - 52px)}
+.panel{display:none}
+.panel.active{display:block}
+
+/* ── Dashboard panel wraps existing styles ── */
+#panel-dashboard{background:var(--shell-bg)}
+#panel-strategic{background:#FAFAF8}
+#panel-interview{background:linear-gradient(135deg,#78350F,#92400E 50%,#B45309);min-height:calc(100vh - 52px)}
+#panel-info{background:#f4f6f9;padding:24px}
+#panel-goals{background:var(--shell-bg);padding:0}
+
+/* ── Goals panel ── */
+.goals-wrap{max-width:680px;margin:0 auto;padding:2rem 1rem 4rem}
+.goals-hero{text-align:center;padding:2.5rem 0 2rem;border-bottom:0.5px solid var(--shell-border);margin-bottom:2rem}
+.goals-hero h1{font-family:'Noto Serif SC',serif;font-size:26px;font-weight:600;letter-spacing:1px;color:var(--shell-text)}
+.goals-hero p{font-size:13px;color:var(--shell-muted);margin-top:6px}
+.goal-card{background:#fff;border:0.5px solid var(--shell-border);border-radius:var(--rl);padding:20px 22px;margin-bottom:14px}
+@media(prefers-color-scheme:dark){.goal-card{background:#1E1D1B}}
+.goal-card-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.goal-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.goal-title{font-size:15px;font-weight:500}
+.goal-sub{font-size:12px;color:var(--shell-muted);margin-top:2px}
+.goal-progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--shell-muted);margin-bottom:6px}
+.goal-track{height:6px;background:#F0EDE8;border-radius:3px;overflow:hidden;margin-bottom:14px}
+@media(prefers-color-scheme:dark){.goal-track{background:#2A2927}}
+.goal-fill{height:100%;border-radius:3px;transition:width 0.5s ease}
+.goal-milestones{display:flex;flex-direction:column;gap:8px}
+.milestone{display:flex;align-items:flex-start;gap:10px;font-size:13px}
+.ms-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700}
+.ms-done{background:#4A8C5C}.ms-active{background:#C85A3A}.ms-todo{background:#D0CCC6}
+.ms-text{color:var(--shell-text);line-height:1.5}
+.ms-text.done{text-decoration:line-through;opacity:0.5}
+.goal-note{font-size:12px;color:var(--shell-muted);background:#F7F6F3;border-radius:8px;padding:10px 14px;margin-top:12px;line-height:1.7}
+@media(prefers-color-scheme:dark){.goal-note{background:#262523}}
+</style>
+
+<!-- Dashboard styles (scoped) -->
+<style id="dashboard-styles">
+
+:root {
+  --bg:#FAF9F7;--surface:#FFFFFF;--surface-alt:#F3F1ED;
+  --text-primary:#1A1A1A;--text-secondary:#6B6560;--text-tertiary:#9E9890;
+  --border:#E8E5E0;--border-light:#F0EDE8;
+  --accent:#C85A3A;--accent-light:#FEF0EC;--accent-text:#8B3520;
+  --warn:#B8860B;--warn-light:#FDF6E3;--warn-text:#6B4E00;
+  --info:#3A7CA5;--info-light:#EBF4FA;--info-text:#1A4A6B;
+  --success:#4A8C5C;--success-light:#EDF7F0;--success-text:#2D5A3A;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.04);--shadow-md:0 4px 12px rgba(0,0,0,0.06);
+  --shadow-lg:0 8px 30px rgba(0,0,0,0.12);
+  --radius:10px;--radius-lg:14px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#161514;--surface:#1E1D1B;--surface-alt:#262523;
+  --text-primary:#E8E5E0;--text-secondary:#9E9890;--text-tertiary:#6B6560;
+  --border:#333130;--border-light:#2A2927;
+  --accent:#E07050;--accent-light:#2D1F1A;--accent-text:#F0A890;
+  --warn:#D4A020;--warn-light:#2A2410;--warn-text:#E8C860;
+  --info:#5A9CC5;--info-light:#1A2A35;--info-text:#8AC0E0;
+  --success:#6AAC7C;--success-light:#1A2A1F;--success-text:#90D0A0;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.2);--shadow-md:0 4px 12px rgba(0,0,0,0.3);
+  --shadow-lg:0 8px 30px rgba(0,0,0,0.5);
+}}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text-primary);line-height:1.6;min-height:100vh}
+.container{max-width:720px;margin:0 auto;padding:2rem 1.5rem 4rem}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem}
+.header-title{font-size:22px;font-weight:600;letter-spacing:-0.5px}
+.header-sub{font-size:13px;color:var(--text-tertiary);margin-top:4px}
+.header-date{font-size:13px;color:var(--text-secondary);background:var(--surface-alt);padding:6px 14px;border-radius:20px;white-space:nowrap}
+.stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:1.5rem}
+.stat-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-align:center;box-shadow:var(--shadow-sm)}
+.stat-num{font-size:28px;font-weight:600;line-height:1.2}
+.stat-label{font-size:12px;color:var(--text-tertiary);margin-top:2px}
+.stat-card.urgent .stat-num{color:var(--accent)}
+.stat-card.total .stat-num{color:var(--warn)}
+.stat-card.done .stat-num{color:var(--success)}
+.progress-bar{padding:14px 18px;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:2rem}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text-tertiary);margin-bottom:8px}
+.progress-track{height:6px;background:var(--surface-alt);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:var(--success);border-radius:3px;transition:width 0.5s ease}
+.section{margin-bottom:2rem}
+.section-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1.5px solid var(--border)}
+.section-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.section-title{font-size:14px;font-weight:500}
+.section-count{font-size:12px;color:var(--text-tertiary);margin-left:auto}
+.mine .section-dot{background:var(--accent)}.mine .section-title{color:var(--accent-text)}
+.supervise .section-dot{background:var(--text-tertiary)}.supervise .section-title{color:var(--text-secondary)}
+.history .section-dot{background:var(--success)}.history .section-title{color:var(--success-text)}
+.task-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:8px;box-shadow:var(--shadow-sm);transition:all 0.2s}
+.task-card:hover{box-shadow:var(--shadow-md);border-color:var(--text-tertiary)}
+.task-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.task-left{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;cursor:pointer}
+.cb{width:20px;height:20px;border:1.5px solid var(--border);border-radius:50%;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;cursor:pointer;background:var(--surface)}
+.cb:hover{border-color:var(--accent)}
+.task-title{font-size:15px;font-weight:500;line-height:1.4}
+.tag{font-size:11px;padding:3px 10px;border-radius:20px;white-space:nowrap;font-weight:500;flex-shrink:0}
+.tag.urgent{background:var(--accent-light);color:var(--accent-text)}
+.tag.high{background:var(--warn-light);color:var(--warn-text)}
+.tag.week{background:var(--info-light);color:var(--info-text)}
+.tag.low{background:var(--surface-alt);color:var(--text-tertiary)}
+.task-desc{font-size:13px;color:var(--text-secondary);line-height:1.7;margin-left:30px}
+.task-meta{font-size:12px;color:var(--text-tertiary);margin-top:8px;margin-left:30px}
+.task-chain{font-size:11px;color:var(--info-text);background:var(--info-light);padding:2px 8px;border-radius:10px;margin-left:30px;margin-top:6px;display:inline-block}
+.priority-bar{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;border-top:0.5px solid var(--border-light)}
+.priority-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.priority-label{font-size:11px;font-weight:500}
+.priority-sub{font-size:11px;color:var(--text-tertiary);margin-left:auto}
+.p-today .priority-dot{background:var(--accent)}.p-today .priority-label{color:var(--accent-text)}
+.p-week .priority-dot{background:var(--warn)}.p-week .priority-label{color:var(--warn-text)}
+.p-month .priority-dot{background:var(--info)}.p-month .priority-label{color:var(--info-text)}
+.p-later .priority-dot{background:var(--text-tertiary)}.p-later .priority-label{color:var(--text-tertiary)}
+.sup-card{background:var(--surface);border:0.5px solid var(--border-light);border-radius:var(--radius);padding:12px 16px;margin-bottom:6px;display:flex;align-items:center;gap:10px;transition:all 0.15s}
+.sup-card:hover{background:var(--surface-alt)}
+.sup-cb{width:16px;height:16px;border:1.5px solid var(--border);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;cursor:pointer;background:var(--surface)}
+.sup-cb:hover{border-color:var(--text-tertiary)}
+.sup-content{flex:1;min-width:0}
+.sup-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sup-title{font-size:14px}.sup-right{font-size:12px;color:var(--text-tertiary);white-space:nowrap;flex-shrink:0}
+.sup-detail{font-size:12px;color:var(--text-tertiary)}
+.h-card{background:var(--success-light);border:0.5px solid var(--border-light);border-radius:var(--radius);padding:12px 16px;margin-bottom:6px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all 0.15s}
+.h-card:hover{opacity:0.8}
+.h-check{width:16px;height:16px;border-radius:50%;background:var(--success);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.h-check::after{content:'';width:5px;height:8px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-1px)}
+.h-content{flex:1;min-width:0}
+.h-title{font-size:14px;text-decoration:line-through;opacity:0.7}
+.h-chain{font-size:11px;color:var(--info-text);opacity:0.7}
+.h-time{font-size:11px;color:var(--success-text);opacity:0.8}
+.h-source{font-size:11px;color:var(--text-tertiary)}
+.h-right{text-align:right;flex-shrink:0}
+.h-empty{font-size:13px;color:var(--text-tertiary);text-align:center;padding:20px}
+.toggle-btn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-tertiary);cursor:pointer;margin-left:auto;padding:2px 8px;border-radius:6px;transition:background 0.15s;border:none;background:none;font-family:inherit}
+.toggle-btn:hover{background:var(--surface-alt)}
+.arrow{transition:transform 0.2s;font-size:10px}.arrow.open{transform:rotate(180deg)}
+.advice-box{background:var(--surface-alt);border-radius:var(--radius-lg);padding:16px 20px}
+.advice-label{font-size:12px;font-weight:500;color:var(--accent-text);margin-bottom:6px}
+.advice-text{font-size:13px;color:var(--text-secondary);line-height:1.8}
+.filter-row{display:flex;gap:6px;margin-bottom:1.5rem}
+.filter-btn{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid var(--border);background:var(--surface);color:var(--text-secondary);font-family:inherit;transition:all 0.15s}
+.filter-btn:hover{border-color:var(--text-tertiary);color:var(--text-primary)}
+.filter-btn.active{background:var(--text-primary);color:var(--surface);border-color:var(--text-primary)}
+
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);z-index:1000;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.show{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-lg);padding:24px;max-width:480px;width:100%;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:17px;font-weight:600;margin-bottom:4px}
+.modal-subtitle{font-size:13px;color:var(--text-tertiary);margin-bottom:20px}
+.modal-btns{display:flex;gap:10px;margin-bottom:0}
+.modal-btn{flex:1;padding:12px;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;border:0.5px solid var(--border);background:var(--surface);color:var(--text-primary);font-family:inherit;transition:all 0.15s;text-align:center}
+.modal-btn:hover{background:var(--surface-alt)}
+.modal-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.modal-btn.primary:hover{opacity:0.9}
+.modal-btn.success{background:var(--success);color:#fff;border-color:var(--success)}
+.modal-btn.success:hover{opacity:0.9}
+.modal-divider{border:none;border-top:0.5px solid var(--border);margin:20px 0}
+.modal-section-label{font-size:12px;font-weight:500;color:var(--text-tertiary);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px}
+.modal-field{margin-bottom:14px}
+.modal-field label{display:block;font-size:13px;color:var(--text-secondary);margin-bottom:4px}
+.modal-field input,.modal-field textarea,.modal-field select{width:100%;padding:10px 12px;border:0.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;background:var(--surface);color:var(--text-primary);transition:border-color 0.15s}
+.modal-field input:focus,.modal-field textarea:focus,.modal-field select:focus{outline:none;border-color:var(--accent)}
+.modal-field textarea{resize:vertical;min-height:70px;line-height:1.6}
+.modal-field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239E9890' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+
+@media(max-width:500px){.container{padding:1.5rem 1rem 3rem}.stat-num{font-size:22px}.header-title{font-size:19px}.modal{padding:20px;margin:0.5rem}}
+
+</style>
+
+<!-- Strategic styles -->
+<style id="strategic-styles">
+#panel-strategic {
+html{scroll-behavior:smooth}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+:root{--bg:#FAFAF8;--card:#FFF;--text:#2C2C2A;--muted:#73726C;--accent:#2E75B6;--accent-light:#D5E8F0;--coral:#D85A30;--coral-light:#FAECE7;--teal:#0F6E56;--teal-light:#E1F5EE;--purple:#534AB7;--purple-light:#EEEDFE;--amber:#854F0B;--amber-light:#FAEEDA;--border:#E8E6E0;--red:#A32D2D;--red-light:#FCEBEB}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);line-height:1.8;font-size:15px}
+.container{max-width:860px;margin:0 auto;padding:40px 24px 80px}
+.hero{text-align:center;padding:60px 0 40px;border-bottom:2px solid var(--accent)}
+.hero h1{font-family:'Noto Serif SC',serif;font-size:32px;font-weight:700;letter-spacing:2px;margin-bottom:8px}
+.hero .subtitle{color:var(--muted);font-size:16px;font-weight:300}
+.hero .date{color:var(--accent);font-size:13px;margin-top:12px;letter-spacing:1px}
+.toc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px 32px;margin:32px 0}
+.toc h3{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:16px}
+.toc ol{padding-left:20px}
+.toc li{margin-bottom:6px}
+.toc a{color:var(--accent);text-decoration:none;font-weight:500;font-size:14px}
+.toc a:hover{text-decoration:underline}
+.section{margin-top:48px}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.section-num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.section-header h2{font-family:'Noto Serif SC',serif;font-size:22px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px 28px;margin-bottom:16px}
+.card h4{font-size:16px;font-weight:700;margin-bottom:8px}
+.card p,.card li{font-size:14px;line-height:1.9;color:var(--text)}
+.card ul{padding-left:18px;margin-top:8px}
+.card li{margin-bottom:4px}
+.accent-box{border-left:4px solid var(--accent);background:var(--accent-light);padding:16px 20px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14px;color:#1A4A6E}
+.coral-box{border-left:4px solid var(--coral);background:var(--coral-light);padding:16px 20px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14px;color:#712B13}
+.teal-box{border-left:4px solid var(--teal);background:var(--teal-light);padding:16px 20px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14px;color:#04342C}
+.purple-box{border-left:4px solid var(--purple);background:var(--purple-light);padding:16px 20px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14px;color:#26215C}
+.amber-box{border-left:4px solid var(--amber);background:var(--amber-light);padding:16px 20px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14px;color:#412402}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+th{background:var(--accent);color:#fff;padding:10px 14px;text-align:left;font-weight:500}
+td{padding:10px 14px;border-bottom:1px solid var(--border)}
+tr:nth-child(even){background:#F7F6F3}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+@media(max-width:600px){.grid-2{grid-template-columns:1fr}}
+.metric-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 20px}
+.metric-card .label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.metric-card .value{font-size:24px;font-weight:700;font-family:'Noto Serif SC',serif}
+.metric-card .note{font-size:12px;color:var(--muted);margin-top:4px}
+.tag{display:inline-block;font-size:11px;padding:2px 10px;border-radius:12px;font-weight:500;margin-right:4px}
+.tag-coral{background:var(--coral-light);color:var(--coral)}
+.tag-teal{background:var(--teal-light);color:var(--teal)}
+.tag-purple{background:var(--purple-light);color:var(--purple)}
+.tag-amber{background:var(--amber-light);color:var(--amber)}
+.tag-red{background:var(--red-light);color:var(--red)}
+.quote{font-family:'Noto Serif SC',serif;font-size:18px;text-align:center;padding:32px;color:var(--accent);font-weight:600;line-height:1.6;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:32px 0}
+.footer{text-align:center;padding-top:40px;border-top:1px solid var(--border);margin-top:60px;color:var(--muted);font-size:13px}
+}
+</style>
+
+<!-- Info styles -->
+<style id="info-styles">
+#panel-info h1 { text-align: center; color: #1a6b45; font-size: 22px; margin-bottom: 6px; letter-spacing: 2px; }
+#panel-info .subtitle { text-align: center; color: #888; font-size: 13px; margin-bottom: 28px; }
+#panel-info .section { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 24px; overflow: hidden; max-width:860px; margin-left:auto; margin-right:auto; }
+#panel-info .section-header { background: #1a6b45; color: white; padding: 12px 20px; font-size: 15px; font-weight: 600; letter-spacing: 1px; }
+#panel-info table { width: 100%; border-collapse: collapse; font-size: 14px; }
+#panel-info th { background: #e8f5ee; color: #1a6b45; padding: 10px 16px; text-align: left; font-weight: 600; border-bottom: 1px solid #d0e8da; }
+#panel-info td { padding: 10px 16px; border-bottom: 1px solid #f0f0f0; vertical-align: top; line-height: 1.6; }
+#panel-info tr:last-child td { border-bottom: none; }
+#panel-info tr:hover td { background: #fafffe; }
+#panel-info .level-badge { display: inline-block; background: #1a6b45; color: white; border-radius: 20px; padding: 2px 10px; font-size: 12px; font-weight: bold; }
+#panel-info .tag-role { display: inline-block; background: #e3f2fd; color: #1565c0; border-radius: 4px; padding: 1px 8px; font-size: 12px; }
+#panel-info .status-draft { display: inline-block; background: #fff3e0; color: #e65100; border-radius: 4px; padding: 1px 8px; font-size: 12px; }
+#panel-info .product-nums { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+#panel-info .num-chip { background: #e8f5ee; border-radius: 6px; padding: 3px 10px; font-size: 12px; color: #1a6b45; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<nav class="shell-nav">
+  <div class="shell-logo">网球兄弟 · <em>朝珺</em></div>
+  <button class="nav-tab active" onclick="switchPanel('dashboard')">工作看板</button>
+  <button class="nav-tab" onclick="switchPanel('goals')">成为 5.0</button>
+  <button class="nav-tab" onclick="switchPanel('strategic')">战略思考</button>
+  <button class="nav-tab" onclick="switchPanel('interview')">面试管理</button>
+  <button class="nav-tab" onclick="switchPanel('info')">信息库</button>
+</nav>
+
+<div class="shell-content">
+
+  <!-- 工作看板 -->
+  <div class="panel active" id="panel-dashboard">
+    <div class="container">
+  <header>
+    <div class="header-top">
+      <div><div class="header-title">朝珺 · 本周工作看板</div><div class="header-sub">网球兄弟 · 联合创始人</div></div>
+      <div class="header-date" id="dateLabel"></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card urgent"><div class="stat-num" id="urgentCount">0</div><div class="stat-label">紧急待办</div></div>
+      <div class="stat-card total"><div class="stat-num" id="totalCount">0</div><div class="stat-label">总待办</div></div>
+      <div class="stat-card done"><div class="stat-num" id="doneCount">0</div><div class="stat-label">已完成</div></div>
+    </div>
+  </header>
+  <div class="progress-bar">
+    <div class="progress-label"><span>本周进度</span><span id="progressText"></span></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+  <div class="filter-row">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">全部</button>
+    <button class="filter-btn" data-filter="today" onclick="setFilter('today')">今日</button>
+    <button class="filter-btn" data-filter="week" onclick="setFilter('week')">本周</button>
+    <button class="filter-btn" data-filter="later" onclick="setFilter('later')">长期任务</button>
+  </div>
+  <div class="section mine">
+    <div class="section-header"><div class="section-dot"></div><div class="section-title">我亲自负责</div><div class="section-count" id="mineCount"></div></div>
+    <div id="mineTasks"></div>
+  </div>
+  <div class="section supervise">
+    <div class="section-header"><div class="section-dot"></div><div class="section-title">督办 / 知晓</div><div class="section-count" id="supCount"></div></div>
+    <div id="supTasks"></div>
+  </div>
+  <div class="section history">
+    <div class="section-header">
+      <div class="section-dot"></div><div class="section-title">完成记录</div><div class="section-count" id="historyCount"></div>
+      <button class="toggle-btn" id="toggleBtn"><span id="toggleLabel">展开</span><span class="arrow" id="toggleArrow">▼</span></button>
+    </div>
+    <div id="historyList" style="display:none"></div>
+  </div>
+  <div class="advice-box">
+    <div class="advice-label">助理建议</div>
+    <div class="advice-text">朝珺，今天有三个紧急动作 — ① 回复孙老师并联系熊警官确认明天时间 ② 如果下午没收到孙总合同回复，傍晚再催 ③ 给小林报价（您昨天承诺了今天告诉她）。另外确认莎莎周五晚是否有空给小林排课。今晚建议准备明天3点教学框架会议的提案。</div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+var now=new Date();
+var wd=['周日','周一','周二','周三','周四','周五','周六'];
+document.getElementById('dateLabel').textContent=(now.getMonth()+1)+'月'+now.getDate()+'日 '+wd[now.getDay()];
+
+var mineTasks=[
+  {id:'m1',title:'联系熊警官确认明天时间',desc:'孙老师提议联系熊警官来馆里沟通白手套改造事宜，明确哪些可改以节省费用。需要今天联系确认明天中午是否有空。',meta:'孙老师在等您回复',tag:'3/25 周二',tagType:'urgent',parentId:null},
+  {id:'m2',title:'跟进孙总合同进展',desc:'孙总说下午问一下回复您。已到25号，下周进4月，合同需要尽快敲定。如果今天没收到回复，晚上需要再催一次。',meta:'时间紧迫，需持续追踪',tag:'3/25 周二',tagType:'urgent',parentId:null},
+  {id:'m3',title:'随到随学教学框架会议',desc:'您是此事项的直接负责人。需要在会上确定随到随学的基本教学框架，会后供团队执行一两周。建议今晚准备好会议框架提案。',meta:'Roger 指定您负责',tag:'3/26 周三 下午3点',tagType:'urgent',parentId:null},
+  {id:'m4',title:'给小林报价',desc:'您承诺了"明天告诉你价格"，今天需要兑现。小林主要和莎莎上课，偶尔和您上课，根据教练不同确定价格。报价后小林会直接报名。',meta:'学员：hey-xr 小林.理想',tag:'3/25 周二',tagType:'urgent',parentId:null},
+  {id:'m5',title:'安排周五晚小林上课',desc:'小林约了本周五晚上来上课，需要确认莎莎周五晚上是否有空，并提前做好排课安排。',meta:'学员：hey-xr 小林.理想',tag:'3/28 周五前',tagType:'high',parentId:null},
+  {id:'m6',title:'成人公开课主题与时间',desc:'确定首次成人公开课的主题和时间。建议结合场馆情况和目标客群尽早拍板。',meta:'Roger 指定您负责',tag:'3/27 周四前',tagType:'high',parentId:null},
+  {id:'m7',title:'下周四 Cecilia 排课调到室内',desc:'Cecilia 过敏了，下周四（4/2）不能在室外，需要提前安排室内场地上课。',meta:'相关人：Cecilia',tag:'4/2 周四前',tagType:'high',parentId:null},
+  {id:'m13',title:'姜盼课表排课（含历史补录）',desc:'① 把姜盼今后的课排进课表；② 把过去两三周已上的课补录进课表记录。补录完成后作为费用测算的数据基础。',meta:'今日完成',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m14',title:'姜盼费用消耗测算 · 同步数据',desc:'基于课表补录结果，测算姜盼所有课时的费用消耗情况，整理好后今天同步给她。',meta:'依赖课表补录完成',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m11',title:'提供董凡轩视频',desc:'今天需要提供董凡轩的视频素材。',meta:'今日完成',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m12',title:'提供孟岩视频',desc:'今天需要提供孟岩的视频素材。',meta:'今日完成',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m10',title:'官网内容迭代',desc:'官网内容需要继续打磨，包括文案、结构、图片等各模块的优化完善。备案审核期间可同步推进内容准备。',meta:'与备案并行推进',tag:'本周内',tagType:'week',parentId:null},
+  {id:'m9',title:'官网域名 ICP 备案',desc:'已在阿里云提交备案申请，等待审核信息回复。跟进链接：https://beian.aliyun.com/pcContainer/myorder?entityId=11053004',meta:'审核中 · 稍候等待阿里云消息',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m15',title:'会员权益今天搞定',desc:'今天完成会员权益内容的梳理与确认，形成清晰的权益体系，供后续对外呈现和销售使用。',meta:'今日完成',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m16',title:'亮马河合同跟进（孙总）',desc:'跟进亮马河场地合同进展，今天与孙总确认合同条款或签署节点，推动尽快落地。',meta:'对接：孙总',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m17',title:'消防局证明材料 · 网站 + 盖章',desc:'整理消防局所需证明材料，完成网站相关内容处理并安排盖章，今天推进完成。',meta:'需要盖章',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m18',title:'会员权益标准化 · 内部沟通',desc:'将会员权益内容梳理成标准版本，今天与团队沟通对齐，确保权益体系清晰统一。',meta:'需要内部沟通',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m19',title:'过一遍现有会员名单',desc:'梳理盘点目前所有在籍会员，核对状态、课时消耗、到期时间等关键信息。',meta:'与会员权益标准化联动',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m8',title:'见面聊 · 教练候选人张若雨',desc:'张若雨，职教6年（上海快网4年+网动网球2年），水平3.5（曾4.0+），持PTR成人/青少年教练证书+体适能证书。上海CTA两冠，北京从决赛四强。她下周回家，约了下下周一见面。等她后续发完整简历。',meta:'候选人：张若雨',tag:'4/7 周一',tagType:'high',parentId:null}
+];
+var supTasks=[
+  {id:'s1',title:'各校区价格梳理确定',detail:'随到随学 + 亮马河校区价格表',right:'3/27 周四前 · 陈丹丹 & Roger'},
+  {id:'s2',title:'爽点提炼设计',detail:'王牌专项核心用户爽点，教练落实',right:'3/28 周五前 · 吴敌'},
+  {id:'s3',title:'亮马河招生策略 + 海报文案',detail:'制定招生策略，整理海报文案，对接设计',right:'3/28 周五前 · 陈丹丹'},
+  {id:'s4',title:'孙老师小班课定价方案',detail:'成人小班课，每小时500元，课包1000+，短期班/冬令营形式',right:'3/30 周日前 · 陈丹丹'},
+  {id:'s5',title:'比赛策划与执行',detail:'待确认具体比赛内容和后续安排，需回顾之前讨论',right:'待定 · 沙琪儿'}
+];
+
+var completedLog=[];var currentFilter='all';
+var dynamicTasks=[];
+var historyOpen=false;
+var nextDynId=1;
+var pendingTaskId=null;
+var pendingTaskType=null;
+
+function fmtTime(ts){var d=new Date(ts);return(d.getMonth()+1)+'月'+d.getDate()+'日 '+d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')}
+
+function loadState(){
+  try{
+    var s=localStorage.getItem('zj_dash_v6');
+    if(!s)return;
+    var st=JSON.parse(s);
+    completedLog=st.log||[];
+    dynamicTasks=st.dyn||[];
+    nextDynId=st.nid||1;
+  }catch(e){}
+}
+function saveState(){
+  try{localStorage.setItem('zj_dash_v6',JSON.stringify({log:completedLog,dyn:dynamicTasks,nid:nextDynId}))}catch(e){}
+}
+
+function getAllMineTasks(){return mineTasks.concat(dynamicTasks.filter(function(t){return t.type==='m'}))}
+function getAllSupTasks(){return supTasks.concat(dynamicTasks.filter(function(t){return t.type==='s'}))}
+function isCompleted(id){return completedLog.some(function(r){return r.id===id})}
+
+function findTask(id){
+  var t=getAllMineTasks().find(function(x){return x.id===id});
+  if(t)return{task:t,type:'m'};
+  t=getAllSupTasks().find(function(x){return x.id===id});
+  if(t)return{task:t,type:'s'};
+  return null;
+}
+
+function showModal(html){
+  document.getElementById('modal').innerHTML=html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function hideModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  pendingTaskId=null;pendingTaskType=null;
+}
+
+function showCompleteModal(id,type){
+  pendingTaskId=id;pendingTaskType=type;
+  var info=findTask(id);
+  if(!info)return;
+  var t=info.task;
+  showModal(
+    '<div class="modal-title">完成任务</div>'+
+    '<div class="modal-subtitle">'+t.title+'</div>'+
+    '<div class="modal-btns">'+
+      '<div class="modal-btn success" onclick="doComplete()">完全完成</div>'+
+      '<div class="modal-btn primary" onclick="showContinueForm()">完成并继续</div>'+
+    '</div>'+
+    '<div style="text-align:center;margin-top:12px">'+
+      '<span style="font-size:12px;color:var(--text-tertiary);cursor:pointer" onclick="hideModal()">取消</span>'+
+    '</div>'
+  );
+}
+
+function doComplete(){
+  var info=findTask(pendingTaskId);
+  if(!info)return;
+  completedLog.push({id:pendingTaskId,title:info.task.title,source:pendingTaskType==='m'?'亲自负责':'督办',completedAt:Date.now(),nextId:null});
+  saveState();hideModal();render();
+}
+
+function showContinueForm(){
+  var info=findTask(pendingTaskId);
+  if(!info)return;
+  var t=info.task;
+  var defaultTitle=t.title;
+  var defaultDesc=t.desc||t.detail||'';
+  var defaultMeta=t.meta||'';
+  showModal(
+    '<div class="modal-title">完成并创建后续任务</div>'+
+    '<div class="modal-subtitle">「'+t.title+'」已完成，设置下一步</div>'+
+    '<hr class="modal-divider">'+
+    '<div class="modal-section-label">后续任务</div>'+
+    '<div class="modal-field"><label>任务标题</label><input id="nTitle" value="'+escHtml(defaultTitle)+'"></div>'+
+    '<div class="modal-field"><label>任务描述</label><textarea id="nDesc">'+escHtml(defaultDesc)+'</textarea></div>'+
+    '<div class="modal-field"><label>备注</label><input id="nMeta" value="'+escHtml(defaultMeta)+'"></div>'+
+    '<div style="display:flex;gap:10px">'+
+      '<div class="modal-field" style="flex:1"><label>截止日期</label>'+
+        '<input type="date" id="nDate" value="'+getTomorrow()+'">'+
+      '</div>'+
+      '<div class="modal-field" style="flex:1"><label>优先级</label>'+
+        '<select id="nUrg"><option value="urgent">P0 · 必须当天完成</option><option value="high">P1 · 重要不紧急</option><option value="week" selected>P2 · 本周内</option><option value="low">P3 · 可以延后</option></select>'+
+      '</div>'+
+    '</div>'+
+    '<div class="modal-btns">'+
+      '<div class="modal-btn" onclick="hideModal()">取消</div>'+
+      '<div class="modal-btn primary" onclick="doCompleteAndContinue()">确认创建</div>'+
+    '</div>'
+  );
+}
+
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function getTomorrow(){
+  var d=new Date();d.setDate(d.getDate()+1);
+  return d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0')+'-'+d.getDate().toString().padStart(2,'0');
+}
+
+function dateToTag(dateStr){
+  if(!dateStr)return '待定';
+  var parts=dateStr.split('-');
+  var target=new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2]));
+  var today=new Date();today.setHours(0,0,0,0);
+  var diff=Math.round((target-today)/(1000*60*60*24));
+  var m=target.getMonth()+1,day=target.getDate();
+  var wk=['周日','周一','周二','周三','周四','周五','周六'];
+  if(diff===0)return '今天 '+m+'/'+day;
+  if(diff===1)return '明天 '+m+'/'+day;
+  if(diff>1&&diff<=6)return wk[target.getDay()]+' '+m+'/'+day;
+  return m+'月'+day+'日';
+}
+
+function doCompleteAndContinue(){
+  var info=findTask(pendingTaskId);
+  if(!info)return;
+  var newId='d'+nextDynId++;
+  var dateVal=document.getElementById('nDate').value;
+  var tagLabel=dateToTag(dateVal);
+  var newTask={
+    id:newId,
+    title:document.getElementById('nTitle').value||info.task.title,
+    desc:document.getElementById('nDesc').value||'',
+    meta:document.getElementById('nMeta').value||'',
+    tag:tagLabel,
+    tagType:document.getElementById('nUrg').value,
+    dueDate:dateVal,
+    parentId:pendingTaskId,
+    type:pendingTaskType
+  };
+  if(pendingTaskType==='s'){
+    newTask.detail=newTask.desc;
+    newTask.right=tagLabel+' · 续';
+  }
+  dynamicTasks.push(newTask);
+  completedLog.push({id:pendingTaskId,title:info.task.title,source:pendingTaskType==='m'?'亲自负责':'督办',completedAt:Date.now(),nextId:newId,nextTitle:newTask.title});
+  saveState();hideModal();render();
+}
+
+function undoComplete(id){
+  var idx=completedLog.findIndex(function(r){return r.id===id});
+  if(idx<0)return;
+  var entry=completedLog[idx];
+  if(entry.nextId){
+    var di=dynamicTasks.findIndex(function(t){return t.id===entry.nextId});
+    if(di>=0)dynamicTasks.splice(di,1);
+    var ci=completedLog.findIndex(function(r){return r.id===entry.nextId});
+    if(ci>=0)completedLog.splice(ci,1);
+  }
+  completedLog.splice(idx,1);
+  saveState();render();
+}
+
+function updateStats(){
+  var allM=getAllMineTasks(),allS=getAllSupTasks();
+  var total=allM.length+allS.length;
+  var doneN=completedLog.length;
+  var urgLeft=allM.filter(function(t){return !isCompleted(t.id)&&(t.tagType==='urgent'||t.tagType==='high')}).length;
+  var todoLeft=total-doneN;
+  document.getElementById('urgentCount').textContent=urgLeft;
+  document.getElementById('totalCount').textContent=Math.max(0,todoLeft);
+  document.getElementById('doneCount').textContent=doneN;
+  document.getElementById('progressText').textContent=doneN+' / '+total+' 完成';
+  document.getElementById('progressFill').style.width=total?Math.round(doneN/total*100)+'%':'0%';
+  document.getElementById('mineCount').textContent=allM.filter(function(t){return !isCompleted(t.id)}).length+' 项待办';
+  document.getElementById('supCount').textContent=allS.filter(function(t){return !isCompleted(t.id)}).length+' 项跟进';
+  document.getElementById('historyCount').textContent=doneN+' 项';
+}
+
+function setFilter(f){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(function(b){
+    b.classList.toggle('active', b.dataset.filter===f);
+  });
+  render();
+}
+function matchesFilter(t){
+  if(currentFilter==='all')return true;
+  if(currentFilter==='today')return t.tagType==='urgent';
+  if(currentFilter==='week')return t.tagType==='high';
+  if(currentFilter==='later')return t.tagType==='week'||t.tagType==='low';
+  return true;
+}
+function getPriority(t){
+  if(t.tagType==='urgent')return{cls:'p-today',label:'今天必须完成',sub:'不能拖'};
+  if(t.tagType==='high')return{cls:'p-week',label:'本周完成',sub:'重要不紧急'};
+  if(t.tagType==='week')return{cls:'p-month',label:'本月完成',sub:'本月内处理'};
+  return{cls:'p-later',label:'可以延后',sub:'暂不紧迫'};
+}
+function renderMine(){
+  var c=document.getElementById('mineTasks');c.innerHTML='';
+  getAllMineTasks().filter(function(t){return !isCompleted(t.id)&&matchesFilter(t)}).forEach(function(t){
+    var d=document.createElement('div');d.className='task-card';
+    var chainHtml=t.parentId?'<div class="task-chain">续 · 来自上一个任务</div>':'';
+    var p=getPriority(t);
+    var prioHtml='<div class="priority-bar '+p.cls+'"><div class="priority-dot"></div><span class="priority-label">'+p.label+'</span><span class="priority-sub">'+p.sub+'</span></div>';
+    d.innerHTML=
+      '<div class="task-top"><div class="task-left">'+
+      '<div class="cb" data-id="'+t.id+'" data-type="m"></div>'+
+      '<div class="task-title">'+t.title+'</div></div>'+
+      '<span class="tag '+t.tagType+'">'+t.tag+'</span></div>'+
+      '<div class="task-desc">'+t.desc+'</div>'+
+      (t.meta?'<div class="task-meta">'+t.meta+'</div>':'')+chainHtml+prioHtml;
+    c.appendChild(d);
+  });
+}
+
+function renderSup(){
+  var c=document.getElementById('supTasks');c.innerHTML='';
+  getAllSupTasks().filter(function(t){return !isCompleted(t.id)}).forEach(function(t){
+    var d=document.createElement('div');d.className='sup-card';
+    d.innerHTML=
+      '<div class="sup-cb" data-id="'+t.id+'" data-type="s"></div>'+
+      '<div class="sup-content"><div class="sup-top">'+
+      '<div class="sup-title">'+t.title+'</div>'+
+      '<div class="sup-right">'+(t.right||'')+'</div></div>'+
+      '<div class="sup-detail">'+(t.detail||t.desc||'')+'</div></div>';
+    c.appendChild(d);
+  });
+}
+
+function renderHistory(){
+  var c=document.getElementById('historyList');c.innerHTML='';
+  if(!completedLog.length){c.innerHTML='<div class="h-empty">还没有完成的事项，加油！</div>';return}
+  var sorted=completedLog.slice().sort(function(a,b){return b.completedAt-a.completedAt});
+  sorted.forEach(function(item){
+    var d=document.createElement('div');d.className='h-card';d.setAttribute('data-rid',item.id);
+    var chainHtml=item.nextTitle?'<div class="h-chain">→ 后续：'+item.nextTitle+'</div>':'';
+    d.innerHTML=
+      '<div class="h-check"></div>'+
+      '<div class="h-content"><div class="h-title">'+item.title+'</div>'+chainHtml+'</div>'+
+      '<div class="h-right"><div class="h-time">'+fmtTime(item.completedAt)+'</div>'+
+      '<div class="h-source">'+item.source+'</div></div>';
+    c.appendChild(d);
+  });
+}
+
+function render(){renderMine();renderSup();renderHistory();updateStats()}
+
+document.addEventListener('click',function(e){
+  var cb=e.target.closest('.cb,.sup-cb');
+  if(cb){showCompleteModal(cb.dataset.id,cb.dataset.type);return}
+  var hcard=e.target.closest('.h-card');
+  if(hcard){
+    var rid=hcard.getAttribute('data-rid');
+    if(confirm('要撤销这条完成记录吗？（如有关联的后续任务也会一并删除）')){undoComplete(rid)}
+  }
+});
+
+document.getElementById('toggleBtn').addEventListener('click',function(){
+  historyOpen=!historyOpen;
+  document.getElementById('historyList').style.display=historyOpen?'block':'none';
+  document.getElementById('toggleLabel').textContent=historyOpen?'收起':'展开';
+  document.getElementById('toggleArrow').className='arrow'+(historyOpen?' open':'');
+});
+
+document.getElementById('modalOverlay').addEventListener('click',function(e){
+  if(e.target===this)hideModal();
+});
+
+loadState();render();
+</script>
+  </div>
+
+  <!-- 成为 5.0 -->
+  <div class="panel" id="panel-goals">
+    <div class="goals-wrap">
+      <div class="goals-hero">
+        <h1>成为 5.0</h1>
+        <p>网球技术成长路径 · 朝珺的训练目标</p>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-card-header">
+          <div class="goal-icon" style="background:#FEF0EC">🎾</div>
+          <div><div class="goal-title">整体水平目标</div><div class="goal-sub">从 4.0 → 5.0</div></div>
+        </div>
+        <div class="goal-progress-label"><span>当前水平</span><span>4.0 → 5.0 预计 18–24 个月</span></div>
+        <div class="goal-track"><div class="goal-fill" style="width:20%;background:#C85A3A"></div></div>
+        <div class="goal-milestones">
+          <div class="milestone"><div class="ms-dot ms-done">✓</div><div class="ms-text done">4.0 — 建立系统教学体系，稳定发球</div></div>
+          <div class="milestone"><div class="ms-dot ms-active">→</div><div class="ms-text">4.0+ — 比赛状态稳定，发球上分率提升（进行中）</div></div>
+          <div class="milestone"><div class="ms-dot ms-todo"></div><div class="ms-text">4.5 — 双反建立，网前能力成型</div></div>
+          <div class="milestone"><div class="ms-dot ms-todo"></div><div class="ms-text">4.5+ — 参加天天网球甲组稳定胜率</div></div>
+          <div class="milestone"><div class="ms-dot ms-todo"></div><div class="ms-text">5.0 — 全面技术成熟，可稳定对抗职业陪练</div></div>
+        </div>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-card-header">
+          <div class="goal-icon" style="background:#EBF4FA">💪</div>
+          <div><div class="goal-title">体能与专项训练</div><div class="goal-sub">每周计划</div></div>
+        </div>
+        <div class="goal-progress-label"><span>本周完成</span><span id="trainCount">0 / 4 次</span></div>
+        <div class="goal-track"><div class="goal-fill" id="trainFill" style="width:0%;background:#3A7CA5"></div></div>
+        <div class="goal-milestones" id="trainList">
+          <div class="milestone"><div class="ms-dot ms-todo" id="t1dot"></div><div class="ms-text" id="t1text">周一 — 多球专项（发球 + 正反手）</div></div>
+          <div class="milestone"><div class="ms-dot ms-todo" id="t2dot"></div><div class="ms-text" id="t2text">周三 — 对练（比赛模拟）</div></div>
+          <div class="milestone"><div class="ms-dot ms-todo" id="t3dot"></div><div class="ms-text" id="t3text">周五 — 体能 + 步伐专项</div></div>
+          <div class="milestone"><div class="ms-dot ms-todo" id="t4dot"></div><div class="ms-text" id="t4text">周末 — 打比赛 / 自由对练</div></div>
+        </div>
+        <div class="goal-note">训练反馈记录：点击上方训练项目标记完成，数据自动保存到本地。</div>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-card-header">
+          <div class="goal-icon" style="background:#EDF7F0">📝</div>
+          <div><div class="goal-title">本周训练反馈</div><div class="goal-sub">记录每次训练的感受与重点</div></div>
+        </div>
+        <div id="feedbackList" style="margin-bottom:12px"></div>
+        <div style="display:flex;gap:8px">
+          <input id="feedbackInput" type="text" placeholder="今天练了什么？有什么感受…" style="flex:1;padding:9px 12px;border:0.5px solid var(--shell-border);border-radius:8px;font-size:13px;font-family:inherit;background:var(--shell-bg);color:var(--shell-text);outline:none">
+          <button onclick="addFeedback()" style="padding:9px 16px;border-radius:8px;border:none;background:#C85A3A;color:#fff;font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap">记录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 战略思考 -->
+  <div class="panel" id="panel-strategic">
+    <div class="container">
+    <div class="container">
+
+<div class="hero">
+<h1>网球兄弟 · 战略对话全景汇总</h1>
+<p class="subtitle">从战略框架到融资路径 — 一次完整的战略推演记录</p>
+<p class="date">2026年4月 · 甄朝珺 × Tony老师（AI战略顾问）</p>
+</div>
+
+<div class="toc">
+<h3>目录</h3>
+<ol>
+<li><a href="#s1">战略思考框架：四层决策系统</a></li>
+<li><a href="#s2">逆向思维：三种应用模式</a></li>
+<li><a href="#s3">环境洞察：四维扫描</a></li>
+<li><a href="#s4">战略定位与核心判断</a></li>
+<li><a href="#s5">4月四条腿 → 五条战略线</a></li>
+<li><a href="#s6">战略责任地图：人事匹配</a></li>
+<li><a href="#s7">增长飞轮与卡点诊断</a></li>
+<li><a href="#s8">产品架构：回答晓哲的六个问题</a></li>
+<li><a href="#s9">战略双向引擎：自上而下 × 自下而上</a></li>
+<li><a href="#s10">科技公司方向与融资故事</a></li>
+<li><a href="#s11">Frank引入策略</a></li>
+<li><a href="#s12">核心结论：带走的三句话</a></li>
+</ol>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="s1">
+<div class="section-header">
+<span class="section-num" style="background:var(--accent)">1</span>
+<h2>战略思考框架：四层决策系统</h2>
+</div>
+<p>整个对话建立在一套四层战略框架上，从上到下层层递进，加上贯穿始终的底层思维能力：</p>
+
+<div class="card">
+<h4 style="color:var(--teal)">第一层：环境洞察</h4>
+<p>看清局势 — 你在哪里？世界在发生什么？</p>
+<ul><li>宏观趋势 · 竞争格局 · 用户需求 · 资源与约束</li></ul>
+</div>
+<div class="card">
+<h4 style="color:var(--purple)">第二层：战略定位</h4>
+<p>做出选择 — 打哪里？不打哪里？</p>
+<ul><li>核心取舍 · 差异化价值 · 客群聚焦 · 竞争壁垒</li></ul>
+</div>
+<div class="card">
+<h4 style="color:var(--coral)">第三层：路径设计</h4>
+<p>规划节奏 — 先做什么？后做什么？</p>
+<ul><li>阶段里程碑 · 资源配置 · 假设验证 · 风险预案</li></ul>
+</div>
+<div class="card">
+<h4 style="color:var(--amber)">第四层：执行与迭代</h4>
+<p>落地验证 — 做了之后学到了什么？</p>
+<ul><li>最小可行实验 · 数据反馈 · 战略复盘 · 迭代调整</li></ul>
+</div>
+
+<div class="accent-box">
+<strong>贯穿性底层能力：</strong>系统思维 · 概率思维 · 逆向思维 · 长期主义 · 决策纪律
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="s2">
+<div class="section-header">
+<span class="section-num" style="background:var(--coral)">2</span>
+<h2>逆向思维：三种应用模式</h2>
+</div>
+<p>"反过来想，总是反过来想。" — 查理·芒格</p>
+
+<div class="grid-2">
+<div class="card">
+<h4>模式一：失败前置</h4>
+<p>Pre-mortem Analysis</p>
+<p style="color:var(--muted);font-style:italic">"要确保这件事彻底失败，我该怎么做？"</p>
+<p>在做出重大决策之前，先假设项目已经失败，回头分析死因。比事后复盘强大得多。</p>
+</div>
+<div class="card">
+<h4>模式二：终局倒推</h4>
+<p>Backcasting</p>
+<p style="color:var(--muted);font-style:italic">"三年后理想状态是什么？倒推回来现在该做什么？"</p>
+<p>从终点往回推，迫使你跳出"我现在能做什么"的思维陷阱。</p>
+</div>
+</div>
+<div class="card">
+<h4>模式三：反面验证</h4>
+<p>Red Team Exercise</p>
+<p style="color:var(--muted);font-style:italic">"如果我的核心假设完全错误，会发生什么？"</p>
+<p>专门攻击自己的战略假设。经过逆向推演后还站得住的决策，才是真正稳健的决策。</p>
+</div>
+
+<div class="coral-box">
+<strong>实际应用：</strong>对"最有性价比的团课"定位做反面验证 —— 如果用户来你这里的真正原因不是便宜，而是社交氛围或教练魅力呢？"性价比"定位可能把你引向不断降价的陷阱。
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="s3">
+<div class="section-header">
+<span class="section-num" style="background:var(--teal)">3</span>
+<h2>环境洞察：四维扫描</h2>
+</div>
+
+<div class="grid-2">
+<div class="card" style="border-left:4px solid var(--red);border-radius:0 12px 12px 0">
+<h4 style="color:var(--red)">外部威胁</h4>
+<ul>
+<li>竞对5月开十几片室外场地</li>
+<li>对手私教260元 vs 你300元</li>
+<li>夏季室外天然分流室内</li>
+<li>十里铺场地被拆，基盘不稳</li>
+</ul>
+<p style="color:var(--red);font-weight:700;margin-top:8px">⚠ 窗口仅剩1个月</p>
+</div>
+<div class="card" style="border-left:4px solid var(--amber);border-radius:0 12px 12px 0">
+<h4 style="color:var(--amber)">内部瓶颈</h4>
+<ul>
+<li>创始人困在一线教学</li>
+<li>三套数据体系脱节</li>
+<li>无中层，无人独扛校区</li>
+<li>财务核算耗时一周+</li>
+</ul>
+<p style="color:var(--amber);font-weight:700;margin-top:8px">⚠ 组织力落后于业务扩张</p>
+</div>
+<div class="card" style="border-left:4px solid var(--teal);border-radius:0 12px 12px 0">
+<h4 style="color:var(--teal)">资源禀赋</h4>
+<ul>
+<li>马坡3370㎡室内场地（稀缺）</li>
+<li>已验证的团课模型和口碑</li>
+<li>7人核心团队+教练储备</li>
+<li>北京市场已有认知基础</li>
+</ul>
+<p style="color:var(--teal);font-weight:700;margin-top:8px">✦ 最大资产：不受季节影响</p>
+</div>
+<div class="card" style="border-left:4px solid var(--purple);border-radius:0 12px 12px 0">
+<h4 style="color:var(--purple)">机会窗口</h4>
+<ul>
+<li>团课＝性价比差异化（对手没做）</li>
+<li>室内场地＝雨天冬天护城河</li>
+<li>系统跑通后可快速复制</li>
+<li>中层培养出来释放创始人</li>
+</ul>
+<p style="color:var(--purple);font-weight:700;margin-top:8px">✦ 4月打磨模型，5月前建壁垒</p>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="s4">
+<div class="section-header">
+<span class="section-num" style="background:var(--purple)">4</span>
+<h2>战略定位与核心判断</h2>
+</div>
+
+<div class="accent-box" style="font-size:16px;font-weight:700">
+4月只有一个真正的战略目标：把马坡的团课模型算清楚、跑通。<br>其他所有事情，要么为这件事服务，要么往后放。
+</div>
+
+<div class="card">
+<h4>三个理由</h4>
+<ul>
+<li><strong>模型不通，扩张就是放大亏损。</strong>如果一节团课到底赚不赚钱都没算清楚，开再多校区、做再好的系统都没用。</li>
+<li><strong>5月前是最后的窗口。</strong>竞对室外场地一开，用户注意力被分散。必须在此之前让核心会员养成习惯。</li>
+<li><strong>团课是独有的差异化。</strong>用人数密度换单价，用社交属性换留存。对手没走这条路。</li>
+</ul>
+</div>
+
+<div class="coral-box">
+<strong>失败前置推演 — 4月底马坡失败的三条致命路径：</strong><br>
+死因一：创始人精力被稀释到零<br>
+死因二：团课定价模型没算清就开始冲量<br>
+死因三：5月竞对开业时核心用户还没形成消费习惯
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="s5">
+<div class="section-header">
+<span class="section-num" style="background:var(--amber)">5</span>
+<h2>4月四条腿 → 五条战略线</h2>
+</div>
+
+<p>初始版本是四条腿，后来朝珺升级为五条战略线，按依赖关系排列如下（越靠前越是地基）：</p>
+
+<table>
+<tr><th>优先级</th><th>战略线</th><th>权重</th><th>负责人</th><th>核心交付</th></tr>
+<tr><td><span class="tag tag-coral">最高</span></td><td>教学教研</td><td>35%</td><td>晓哲（孙老师输入）</td><td>L1-L5标准化 / 专项练习</td></tr>
+<tr><td><span class="tag tag-coral">最高</span></td><td>单店模型</td><td>25%</td><td>朝珺</td><td>马坡：会员 / 课程 / 随到随学</td></tr>
+<tr><td><span class="tag tag-amber">重要</span></td><td>增长</td><td>15%</td><td>丹丹</td><td>各校区大众点评 / 好评</td></tr>
+<tr><td><span class="tag tag-amber">重要</span></td><td>工具自动化</td><td>15%</td><td>朝珺 + 吴敌</td><td>运营系统 / 反馈系统</td></tr>
+<tr><td><span class="tag tag-purple">储备</span></td><td>扩张品牌</td><td>10%</td><td>周欣 + 孙老师</td><td>费德勒 / 费雷罗 / 银橄榄</td></tr>
+</table>
+
+<div class="amber-box">
+<strong>关键判断：</strong>教学教研和单店模型是当前的核心发动机，它们互相喂养 —— 孙老师给方向，马坡出数据，两边在中间碰撞。
+</div>
+
+<div class="card">
+<h4>三个风险点</h4>
+<ul>
+<li><strong>风险1：</strong>朝珺同时扛单店模型+工具自动化，精力可能不够 → 工具线让吴敌主导</li>
+<li><strong>风险2：</strong>晓哲扛教学教研但方向迷茫 → 需要明确的4月最小交付物</li>
+<li><strong>风险3：</strong>教学教研和单店模型的交汇决策无人连接 → 朝珺每周与晓哲30分钟对齐会</li>
+</ul>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="s6">
+<div class="section-header">
+<span class="section-num" style="background:var(--teal)">6</span>
+<h2>战略责任地图</h2>
+</div>
+
+<div class="card">
+<h4>当前团队架构</h4>
+<table>
+<tr><th>角色</th><th>人</th><th>主攻方向</th></tr>
+<tr><td>创始人</td><td>周欣</td><td>品牌、对外合作、全国连锁愿景</td></tr>
+<tr><td>联合创始人</td><td>甄朝珺</td><td>运营、产品、系统搭建、单店模型</td></tr>
+<tr><td>合伙人</td><td>孙老师</td><td>教学理念、教研体系、专业高度</td></tr>
+<tr><td>核心骨干</td><td>晓哲</td><td>教学教研、L1-L5标准化执行</td></tr>
+<tr><td>核心骨干</td><td>丹丹</td><td>增长运营、大众点评、日常管理</td></tr>
+<tr><td>核心骨干</td><td>吴敌（老吴）</td><td>工具自动化、多场地统筹</td></tr>
+</table>
+</div>
+
+<div class="teal-box">
+<strong>缺失的角色：</strong>如果要走科技公司+融资+出海路线，团队缺一个懂资本、懂商业化、有资源网络的人 → Frank可能填补这个位置。
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="s7">
+<div class="section-header">
+<span class="section-num" style="background:var(--coral)">7</span>
+<h2>增长飞轮与卡点诊断</h2>
+</div>
+
+<p>朝珺的核心洞察：<strong>"先有标准能力，再有转介绍。"</strong>飞轮转不动的根因在第一步。</p>
+
+<table>
+<tr><th>飞轮环节</th><th>内容</th><th>状态</th></tr>
+<tr><td>1. 产品标准化</td><td>课程体系 + 教学能力 + 可交接</td><td><span class="tag tag-red">当前卡点</span></td></tr>
+<tr><td>2. 体验课可交接</td><td>晓哲/朝珺接课 → 转给教练也接得住</td><td><span class="tag tag-red">还没到</span></td></tr>
+<tr><td>3. 团课→私教漏斗</td><td>漏斗存在，需要迭代优化</td><td><span class="tag tag-amber">有但粗糙</span></td></tr>
+<tr><td>4. 单校区MVP运转</td><td>排课 + 核销 + 收款 + 自动化</td><td><span class="tag tag-amber">搭建中</span></td></tr>
+<tr><td>5. 线索激活</td><td>朋友圈几百上千人在观望</td><td><span class="tag tag-red">被搁置</span></td></tr>
+<tr><td>6. 口碑→转介绍</td><td>满意会员带来新会员</td><td><span class="tag tag-purple">未启动</span></td></tr>
+</table>
+
+<div class="coral-box">
+<strong>结论：</strong>集中火力解决第一步 —— 产品标准化，让体验课可交接，让教练能独立承接学员。这件事一旦突破，后面的线索激活、转化漏斗、转介绍才有意义。
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="s8">
+<div class="section-header">
+<span class="section-num" style="background:var(--purple)">8</span>
+<h2>产品架构：回答晓哲的六个问题</h2>
+</div>
+
+<div class="accent-box" style="font-size:16px">
+<strong>一句话定位：</strong>网球兄弟 = 以团课为基盘的网球生活方式俱乐部<br>
+不是培训机构，不是场馆，是一个人因为打网球走进来、因为社区留下来的地方。
+</div>
+
+<div class="card">
+<h4>产品三层结构</h4>
+<table>
+<tr><th>层次</th><th>产品</th><th>作用</th></tr>
+<tr><td style="color:var(--coral);font-weight:700">核心产品</td><td>L1-L4 长期团课</td><td>固定时间/场地/教练，获客+留存基盘</td></tr>
+<tr><td style="color:var(--purple);font-weight:700">辅助产品</td><td>专项课 · 私教 · 集训</td><td>高毛利变现，团课用户升级路径</td></tr>
+<tr><td style="color:var(--teal);font-weight:700">客户服务</td><td>比赛 · 社区活动 · 装备团购</td><td>社交粘性，口碑裂变</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h4>回答晓哲的六个问题</h4>
+<ul>
+<li><strong>网球兄弟做什么？</strong>→ 网球生活方式俱乐部，不是培训机构也不是互联网平台</li>
+<li><strong>公司核心目标？</strong>→ 现阶段只有一个：跑通马坡单店模型</li>
+<li><strong>培训体系怎么搭？</strong>→ 团课是入口，私教是升级，不是反过来</li>
+<li><strong>一线为什么乱？</strong>→ 产品混乱所以一线混乱，先标准化产品</li>
+<li><strong>客户为什么选我们？</strong>→ 方便和便宜是初次原因，归属感是持续原因</li>
+<li><strong>晓哲的想法对不对？</strong>→ 她的产品架构思路是对的，缺的是创始人的确认</li>
+</ul>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="s9">
+<div class="section-header">
+<span class="section-num" style="background:var(--amber)">9</span>
+<h2>战略双向引擎</h2>
+</div>
+
+<p>朝珺的洞察：<strong>"企业没有一个固定的方向，一个是自上而下的，一个是自下而上的。"</strong></p>
+
+<div class="grid-2">
+<div class="card" style="border-left:4px solid var(--coral);border-radius:0 12px 12px 0">
+<h4 style="color:var(--coral)">自上而下（当前60%）</h4>
+<p>创始人的愿景与判断</p>
+<ul>
+<li>给方向：我们往哪走</li>
+<li>给边界：我们不做什么</li>
+<li>给标准：怎么判断做对了</li>
+</ul>
+<p style="color:var(--muted);font-size:13px;margin-top:8px">风险：脱离现实，一厢情愿</p>
+</div>
+<div class="card" style="border-left:4px solid var(--teal);border-radius:0 12px 12px 0">
+<h4 style="color:var(--teal)">自下而上（当前30%）</h4>
+<p>一线的反馈与涌现</p>
+<ul>
+<li>给信号：什么真正有效</li>
+<li>给修正：假设哪里错了</li>
+<li>给惊喜：没想到的机会</li>
+</ul>
+<p style="color:var(--muted);font-size:13px;margin-top:8px">风险：缺乏方向，随波逐流</p>
+</div>
+</div>
+
+<div class="card">
+<h4>落地机制：三件事</h4>
+<ul>
+<li><strong>先把方向说出来</strong> — 告诉团队当前判断，允许自己可能会错，一个月后根据数据调整</li>
+<li><strong>指定一个人收集一线信号</strong> — 每周收集：哪些课满员了、学员最常问什么、有没有意外行为</li>
+<li><strong>每月做一次战略校准</strong> — 拿着上月数据重新审视：哪些假设被验证、哪些被推翻、下月优先级调整</li>
+</ul>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="s10">
+<div class="section-header">
+<span class="section-num" style="background:var(--accent)">10</span>
+<h2>科技公司方向与融资故事</h2>
+</div>
+
+<div class="purple-box" style="font-size:16px">
+<strong>一句话融资故事：</strong>"中国有2000万网球人口，5万片场地，数千家培训机构 — 但没有一个Shopify。我们从自营俱乐部出发，用真实场景打磨出了一套网球行业的数字化运营系统。现在，我们要把这套系统卖给整个行业。"
+</div>
+
+<div class="card">
+<h4>市场数据</h4>
+<div class="grid-2">
+<div class="metric-card"><div class="label">中国网球市场规模（2024）</div><div class="value" style="color:var(--accent)">367.5亿</div><div class="note">预计2029年达624.9亿元</div></div>
+<div class="metric-card"><div class="label">中国网球参与人数</div><div class="value" style="color:var(--accent)">2098万+</div><div class="note">全球第二，仅次于美国</div></div>
+<div class="metric-card"><div class="label">年复合增长率</div><div class="value" style="color:var(--teal)">11%</div><div class="note">2024-2029年预测</div></div>
+<div class="metric-card"><div class="label">网球场地数量</div><div class="value" style="color:var(--teal)">53,805片</div><div class="note">平均每片服务468人</div></div>
+</div>
+</div>
+
+<div class="card">
+<h4>两个故事，两个估值区间</h4>
+<table>
+<tr><th>维度</th><th>故事A：连锁俱乐部</th><th>故事B：网球科技公司</th></tr>
+<tr><td>估值逻辑</td><td>年营收 × 2-4倍</td><td>ARR × 10-20倍</td></tr>
+<tr><td>示例估值</td><td>3000万-6000万</td><td>1.5亿-10亿+</td></tr>
+<tr><td>天花板</td><td>可见（受限于门店数）</td><td>可延展（SaaS+AI+出海）</td></tr>
+<tr><td>当前阶段</td><td>验证中</td><td>内部工具阶段</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h4>融资节奏建议</h4>
+<table>
+<tr><th>轮次</th><th>时间</th><th>金额</th><th>估值</th><th>前提条件</th></tr>
+<tr><td>种子轮</td><td>2025 Q3-Q4</td><td>200-500万</td><td>2000-5000万</td><td>马坡单店月度盈利 + 产品MVP</td></tr>
+<tr><td>Pre-A</td><td>2026 H1</td><td>500-1500万</td><td>5000万-1.5亿</td><td>模型复制第2校区 + 5-10家外部SaaS客户</td></tr>
+<tr><td>A轮</td><td>2026 H2-2027</td><td>2000-5000万</td><td>1-3亿</td><td>ARR 500万+ / 50家客户+ / 出海启动</td></tr>
+</table>
+</div>
+
+<div class="accent-box">
+<strong>关键判断：两条路在当前阶段是重合的。</strong>你现在给自己俱乐部做的运营系统，如果做得足够好，本身就是未来科技公司的产品原型。4月的行动不需要改变，但思维框架要升级："这个工具如果给别的网球俱乐部用，他们能用吗？"
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="s11">
+<div class="section-header">
+<span class="section-num" style="background:var(--coral)">11</span>
+<h2>Frank引入策略</h2>
+</div>
+
+<div class="card">
+<h4>Frank的潜在价值</h4>
+<ul>
+<li><strong>思考方式：</strong>帮团队打开了科技公司+出海的视野</li>
+<li><strong>资源对接：</strong>投资人关系、行业资源网络</li>
+<li><strong>长期规划：</strong>上市路径、资本运作经验</li>
+</ul>
+</div>
+
+<div class="coral-box">
+<strong>核心建议：3个月"试婚期"</strong><br><br>
+以战略顾问身份参与，不给股份，不签合伙协议。<br>
+给他一个明确任务："3个月内帮公司梳理商业计划书，引荐至少3个潜在投资人。"<br>
+3个月后根据实际合作成果，再谈角色和股份。<br><br>
+<strong>铁律：股份给出去容易，收回来几乎不可能。</strong>
+</div>
+
+<div class="card">
+<h4>"拉拢"Frank的三步法</h4>
+<ul>
+<li><strong>给他看一个清晰的局</strong> — 拿出战略地图，让他看到的不是热情，是章法</li>
+<li><strong>给他一个具体的钩子任务</strong> — 让他从旁观者变成参与者</li>
+<li><strong>让他看到你们在快速进步</strong> — 每两周同步马坡数据，真实进展比任何说服都有力</li>
+</ul>
+</div>
+
+<div class="card">
+<h4>股份参考框架（待"试婚期"后决定）</h4>
+<table>
+<tr><th>投入程度</th><th>建议股份</th><th>条件</th></tr>
+<tr><td>全职投入</td><td>10-20%</td><td>4年成熟，里程碑对赌</td></tr>
+<tr><td>深度顾问（每周固定时间）</td><td>3-8%</td><td>4年成熟 + 里程碑加速</td></tr>
+<tr><td>资源对接（偶尔参与）</td><td>不给股份</td><td>顾问期权或按项目付费</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<div class="section" id="s12">
+<div class="section-header">
+<span class="section-num" style="background:var(--accent)">12</span>
+<h2>核心结论：带走的三句话</h2>
+</div>
+
+<div class="quote">
+"4月只做一件事：马坡跑通。<br>这是所有其他可能性的前提。"
+</div>
+
+<div class="quote" style="color:var(--coral)">
+"飞轮卡在第一步。<br>产品标准化做好了，后面的获客、转化、转介绍才有意义。"
+</div>
+
+<div class="quote" style="color:var(--teal)">
+"Frank不是用股份拉进来的，<br>是用进展吸引进来的。<br>你们跑得越快，他越想上车。"
+</div>
+</div>
+
+<div class="footer">
+<p>网球兄弟 · 战略对话全景汇总 · v1.0</p>
+<p>2026年4月 · 持续迭代中</p>
+</div>
+
+</div>
+    </div>
+  </div>
+
+  <!-- 面试管理 -->
+  <div class="panel" id="panel-interview">
+    <header class="hdr">
+  <div class="logo">🎾 <em>网球兄弟</em> · 面试管理</div>
+  <div class="hdr-r"><button class="btn btn-gold" onclick="openAdd()">＋ 新增记录</button></div>
+</header>
+
+<div class="main">
+  <div class="stats" id="stats"></div>
+
+  <div class="fsp">
+    <div class="fsr">
+      <span style="font-size:16px">🚀</span>
+      <span style="font-size:13px;font-weight:600;color:var(--cream2)">飞书多维表格同步</span>
+      <span class="dot chk" id="dot"></span>
+      <span class="fmsg" id="fmsg">检测中...</span>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-sm btn-ghost" onclick="checkProxy()">刷新</button>
+        <button class="btn btn-sm btn-gold" id="syncAllBtn" onclick="syncAll()" disabled>⬆ 全量同步</button>
+      </div>
+    </div>
+    <div class="fhint">终端保持运行：<code>cd ~/Downloads && python3 feishu_proxy.py</code>，绿灯亮起后即可一键同步</div>
+  </div>
+
+  <div class="tbar">
+    <div class="srch"><span class="si">🔍</span>
+      <input type="text" id="q" placeholder="搜索姓名、职位、部门..." oninput="render()">
+    </div>
+    <select id="fs" onchange="render()">
+      <option value="">全部状态</option>
+      <option>待面试</option><option>进行中</option><option>通过</option><option>未通过</option><option>已发Offer</option>
+    </select>
+    <select id="fd" onchange="render()"><option value="">全部部门</option></select>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th class="c1">候选人</th><th class="c2">应聘职位</th>
+        <th class="c4">面试日期</th><th class="c5">轮次</th><th style="width:220px">关键总结</th><th class="c6">状态</th>
+        <th class="c7">面试官</th><th class="c8">评分</th><th class="c9">飞书</th><th class="c10">操作</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div id="empty" class="empty" style="display:none">🎾 暂无面试记录</div>
+    <div class="pgr" id="pgr"></div>
+  </div>
+</div>
+
+<!-- 编辑弹窗 -->
+<div class="ov" id="editOv">
+  <div class="modal">
+    <div class="mhdr"><div class="mtitle" id="mT">新增面试记录</div><button class="mclose" onclick="closeEdit()">✕</button></div>
+    <div class="mbody">
+      <div class="fg2">
+        <div class="fg"><label class="fl">姓名 *</label><input class="fi" id="fn" placeholder="张若雨"></div>
+        <div class="fg"><label class="fl">联系方式</label><input class="fi" id="fc" placeholder="手机 / 微信 / 邮箱"></div>
+        <div class="fg"><label class="fl">应聘职位 *</label><input class="fi" id="fp" placeholder="网球教练"></div>
+        <div class="fg"><label class="fl">部门 *</label><input class="fi" id="fdp" placeholder="教学部" list="dL"><datalist id="dL"></datalist></div>
+        <div class="fg"><label class="fl">面试日期</label><input class="fi" id="fda" type="date"></div>
+        <div class="fg"><label class="fl">面试轮次</label>
+          <select class="fi" id="fr"><option value="1">一面</option><option value="2">二面</option><option value="3">三面</option><option value="HR面">HR面</option></select>
+        </div>
+        <div class="fg"><label class="fl">面试官</label><input class="fi" id="fw" placeholder="负责人姓名"></div>
+        <div class="fg"><label class="fl">面试状态</label>
+          <select class="fi" id="fst"><option>待面试</option><option>进行中</option><option>通过</option><option>未通过</option><option>已发Offer</option></select>
+        </div>
+        <div class="fg"><label class="fl">综合评分（1-10）</label><input class="fi" id="fsc" type="number" min="1" max="10" placeholder="—"></div>
+        <div class="fg"><label class="fl">期望薪资</label><input class="fi" id="fsa" placeholder="面议"></div>
+        <div class="fg"><label class="fl">简历来源</label><input class="fi" id="fso" placeholder="Boss直聘 / 内推..."></div>
+        <div class="fg"><label class="fl">网球水平</label><input class="fi" id="flv" placeholder="3.5 / 4.0+ / 国家二级..."></div>
+        <div class="fg"><label class="fl">工作年限</label><input class="fi" id="fex" placeholder="6年"></div>
+        <div class="fg"><label class="fl">证书资质</label><input class="fi" id="fce" placeholder="PTR教练证..."></div>
+      </div>
+      <div class="fg"><label class="fl">面试记录 / 备注</label>
+        <textarea class="fi" id="fno" placeholder="候选人表现、考察要点、跟进事项..."></textarea>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeEdit()">取消</button>
+      <button class="btn btn-gold" onclick="saveRec()">保存记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 详情弹窗 -->
+<div class="ov" id="detailOv">
+  <div class="modal">
+    <div class="mhdr"><div class="mtitle" id="dT">详情</div><button class="mclose" onclick="closeDetail()">✕</button></div>
+    <div class="mbody" id="dB"></div>
+    <div class="mfoot">
+      <button class="btn-sm btn btn-danger" id="dDel">删除</button>
+      <button class="btn-sm btn btn-ghost" onclick="closeDetail()">关闭</button>
+      <button class="btn-sm btn" id="dSync">⬆ 同步飞书</button>
+      <button class="btn-sm btn btn-gold" id="dEdit">编辑</button>
+    </div>
+  </div>
+</div>
+
+<!-- 确认删除 -->
+<div class="ov" id="confOv">
+  <div class="modal modal-sm">
+    <div class="mhdr"><div class="mtitle">确认删除</div></div>
+    <div class="mbody"><p style="color:var(--cream2);font-size:14px;line-height:1.65">确定删除这条记录吗？此操作不可撤销。</p></div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="ov('confOv',0)">取消</button>
+      <button class="btn btn-danger" id="confOk">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="tbox" id="tbox"></div>
+
+<script>
+const SK='tb_iv5', PROXY='http://127.0.0.1:7655';
+let recs=[], eid=null, pg=1, proxyOk=false;
+const PS=12;
+
+function load(){
+  try{recs=JSON.parse(localStorage.getItem(SK)||'[]');}catch(e){recs=[];}
+  if(!recs.length) seed();
+  render(); renderStats(); checkProxy();
+}
+function persist(){localStorage.setItem(SK,JSON.stringify(recs));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function nextMon(){const d=new Date();d.setDate(d.getDate()+((1-d.getDay()+14)%7)+7);return d.toISOString().split('T')[0]}
+
+function seed(){
+  recs=[
+    {id:uid(),name:'张若雨',contact:'（待补充）',pos:'网球教练',dept:'教学部',
+      date:nextMon(),round:'1',interviewer:'待定',status:'待面试',
+      score:null,salary:'待沟通',source:'主动应聘',level:'3.5（之前4.0+）',exp:'6年',
+      cert:'PTR成人青少年教练证书、青少年体适能教练证书',summary:'从业6年，上海快网4年+北京网动2年，持PTR双证，CTA比赛冠军，水平3.5（之前4.0+）。沟通主动态度积极，但简历未交、联系方式待确认。面试安排下下周一，需跟进时间地点。整体值得见面。',synced:false,
+      notes:`自我介绍（微信沟通，昨天23:56）：
+毕业于北京电影学院专科，从小练习网球。
+
+工作经历：
+• 上海快网：4年
+• 北京网动网球：2年+
+
+比赛成绩：
+• 上海CTA比赛：2次冠军
+• 北京从决赛：四强
+
+待跟进：
+- 确认具体面试时间和地点
+- 获取手机号 / 完整简历
+- 了解薪资期望、到岗时间`},{
+    id:uid(),name:'王啸',contact:'微信（已添加）',pos:'兼职网球教练',dept:'教学部',
+    date:'',round:'1',interviewer:'甄总',status:'进行中',
+    score:null,salary:'150元/小时，周结',source:'球友介绍',level:'5.0（国家一级运动员）',exp:'10年以上北京队训练',
+    cert:'国家一级网球运动员、PTR网球裁判员、网球二级裁判',summary:'北体硕士，国家一级运动员，水平5.0，ITF国际赛8强。兼职报价150元/小时，周六日可带训马坡。教学理念清晰，强调认知而非情绪价值，自评严格。沟通短板明显，非体育话题表达吃力。周日马坡已约见面。',synced:false,
+    notes:`基本信息：
+男，1998年生，北京体育大学 运动训练/网球专项 本科+硕士（2019届）
+现役运动员，北京队训练，现华体公司实习，月薪约四五千元，北京本地家庭支持
+
+来源：球友口碑介绍
+
+比赛成绩：
+• 2016-2018年 全国网球Nike杯多站
+• 2016年 国际青少年坪山站ITF 8强
+• 2016年 国际青少年京山站ITF 32强
+• 获网球一级运动员证书（全国比赛前六名）
+• 2025年天天有网球紫荆之巅俱乐部5.0成员
+• 曾赴温哥华海外训练
+
+教学情况：
+• 少量私人教学经验，课时费300元/小时
+• 可教水平：2.5~4.5
+• 希望周六日带训，场地马坡
+
+面试安排：周日12点后，马坡
+
+面试考察：
+【教学理念】核心是认知，强调路线预判和自我调节；认为俱乐部普遍只提供情绪价值；自评教学风格比较严格
+【职业规划】现实习于体育公司，家在北京压力小，自称简单纯粹的运动员
+【沟通表达】体育领域能说，非体育领域表达吃力
+【岗位匹配】对市面俱乐部了解有限，学习意愿强，具备英语能力`
+  },{
+    id:uid(),name:'闫晓萌',contact:'15301061913 / 15301061913@163.com',pos:'网球教练',dept:'教学部',
+      date:'',round:'1',interviewer:'待定',status:'未通过',
+      score:null,salary:'待沟通',source:'Boss直聘',level:'国家二级网球运动员',exp:'7年+',
+      cert:'国家二级网球运动员、国家二级网球裁判、国家级社会体育指导员、普通话二级甲等（90.1分）',summary:'北体运动训练本科，执教7年+，三证在手，综合背景扎实。因薪资预期差距较大，双方友好结束合作洽谈。关系维护良好，对方表示日后仍有合作可能，可列入后备人才库。',synced:false,
+      notes:`基本信息：
+女，1995.06.14，山西运城，现居北京，身高174cm
+
+教育背景：
+北京体育大学 运动训练本科（双一流）2012-2016
+主修：网球专项训练、运动解剖学、运动心理学、体育英语等
+
+工作经历：
+• 2016.07至今 网球教练（成人全阶段训练及比赛技战术，执教7年+）
+• 2015.09-2016.01 清华大学培训部 网球教练
+• 2015.03-2015.07 北京昌平回龙观第二小学 网球老师（实习，获优秀教练员）
+• 2013.03-2013.12 北京弘毅投资有限公司 行政助理（实习）
+
+荣誉：
+• 北京体育大学2013春季 女子双打第一名、单打第三名
+• 北京体育大学2013秋季 女子双打第二名、单打第二名
+• 2015年北京市中小学生网球比赛优秀教练员
+• 2014-2015年校级三好学生，三等奖学金
+
+简历来源：Boss直聘，有效期至2026.06.28`}
+  ];
+  persist();
+}
+
+async function checkProxy(){
+  const dot=document.getElementById('dot'),msg=document.getElementById('fmsg'),btn=document.getElementById('syncAllBtn');
+  dot.className='dot chk'; msg.textContent='检测中...'; msg.className='fmsg';
+  try{
+    await fetch(PROXY+'/sync',{method:'OPTIONS',signal:AbortSignal.timeout(2000)});
+    proxyOk=true; dot.className='dot ok';
+    msg.textContent='✓ 中转服务运行中，可以同步'; msg.className='fmsg ok';
+    btn.disabled=false;
+  }catch(e){
+    proxyOk=false; dot.className='dot err';
+    msg.textContent='未检测到中转服务，请先在终端启动 feishu_proxy.py'; msg.className='fmsg err';
+    btn.disabled=true;
+  }
+}
+
+async function syncOne(id){
+  if(!proxyOk){toast('请先在终端启动 feishu_proxy.py');return false;}
+  const r=recs.find(x=>x.id===id); if(!r)return false;
+  try{
+    const res=await fetch(PROXY+'/sync',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(r),signal:AbortSignal.timeout(8000)});
+    const d=await res.json();
+    if(d.ok){
+      const i=recs.findIndex(x=>x.id===id);
+      recs[i].synced=true; recs[i].feishuId=d.record_id;
+      persist(); render(); renderStats();
+      toast('✓ '+r.name+' 已同步到飞书'); return true;
+    }else{toast('✗ '+d.msg); return false;}
+  }catch(e){toast('✗ 连接中转服务失败，请检查终端'); return false;}
+}
+
+async function syncAll(){
+  const un=recs.filter(r=>!r.synced);
+  if(!un.length){toast('所有记录已同步');return;}
+  const btn=document.getElementById('syncAllBtn');
+  btn.disabled=true; btn.textContent='同步中...';
+  let ok=0,fail=0;
+  for(const r of un){(await syncOne(r.id))?ok++:fail++;}
+  btn.disabled=false; btn.textContent='⬆ 全量同步';
+  toast('完成：'+ok+' 条成功'+(fail?' · '+fail+' 条失败':''));
+}
+
+const RL={'1':'一面','2':'二面','3':'三面','HR面':'HR面'};
+function rl(r){return RL[r]||r}
+function sb(s){const m={'待面试':'b1','进行中':'b2','通过':'b3','未通过':'b4','已发Offer':'b5'};return'<span class="badge '+(m[s]||'b1')+'">'+s+'</span>'}
+function se(s){if(!s)return'<span class="sc sn">—</span>';return'<span class="sc '+(s>=8?'sh':s>=5?'sm':'sl')+'">'+s+'</span>'}
+function syi(r){return r.synced?'<span style="color:#6ee7b7;font-size:14px">✓</span>':'<span style="color:rgba(255,255,255,.2);font-size:14px">○</span>'}
+
+function renderStats(){
+  const t=recs.length,
+    pnd=recs.filter(r=>r.status==='待面试'||r.status==='进行中').length,
+    pa=recs.filter(r=>r.status==='通过'||r.status==='已发Offer').length,
+    sy=recs.filter(r=>r.synced).length;
+  document.getElementById('stats').innerHTML=
+    '<div class="stat"><div class="stat-l">总记录</div><div class="stat-v" style="color:#fcd34d">'+t+'</div></div>'+
+    '<div class="stat"><div class="stat-l">待处理</div><div class="stat-v" style="color:#fcd34d">'+pnd+'</div></div>'+
+    '<div class="stat"><div class="stat-l">通过人数</div><div class="stat-v" style="color:#6ee7b7">'+pa+'</div></div>'+
+    '<div class="stat"><div class="stat-l">已同步飞书</div><div class="stat-v" style="color:#c4b5fd">'+sy+'</div></div>';
+}
+
+function filtered(){
+  const q=document.getElementById('q').value.toLowerCase();
+  const fs=document.getElementById('fs').value,fd=document.getElementById('fd').value;
+  return recs.filter(r=>{
+    if(q&&!(r.name+r.pos+r.dept+(r.interviewer||'')).toLowerCase().includes(q))return false;
+    if(fs&&r.status!==fs)return false;
+    if(fd&&r.dept!==fd)return false;
+    return true;
+  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+}
+
+function render(){
+  const all=filtered(),tot=all.length,tp=Math.max(1,Math.ceil(tot/PS));
+  if(pg>tp)pg=1;
+  const rows=all.slice((pg-1)*PS,pg*PS);
+  document.getElementById('empty').style.display=rows.length?'none':'block';
+  document.getElementById('tbody').innerHTML=rows.map(r=>
+    '<tr onclick="openDetail(\''+r.id+'\')">'+
+    '<td style="font-weight:600;color:var(--cream)">'+r.name+'</td>'+
+    '<td style="color:var(--cream2)">'+r.pos+'</td>'+
+    '<td style="color:var(--tm);font-size:12px">'+(r.date||'—')+'</td>'+
+    '<td>'+rl(r.round)+'</td>'+
+    '<td style="font-size:12px;color:var(--cream2);white-space:normal;line-height:1.5;max-width:240px">'+(r.summary||'')+'</td>'+
+    '<td>'+sb(r.status)+'</td>'+
+    '<td style="color:var(--tm)">'+(r.interviewer||'—')+'</td>'+
+    '<td>'+se(r.score)+'</td>'+
+    '<td style="text-align:center">'+syi(r)+'</td>'+
+    '<td onclick="event.stopPropagation()"><button class="btn btn-xs btn-ghost" onclick="openEdit(\''+r.id+'\')">编辑</button></td>'+
+    '</tr>').join('');
+  const el=document.getElementById('pgr');
+  if(!tot){el.innerHTML='';return;}
+  let b='';for(let i=1;i<=tp;i++)b+='<button class="pb'+(i===pg?' on':'')+'" onclick="pg='+i+';render()">'+i+'</button>';
+  el.innerHTML='<span>共 '+tot+' 条记录</span><div class="pgr-b">'+b+'</div>';
+  const depts=[...new Set(recs.map(r=>r.dept).filter(Boolean))].sort();
+  const sel=document.getElementById('fd'),cur=sel.value;
+  sel.innerHTML='<option value="">全部部门</option>'+depts.map(d=>'<option'+(d===cur?' selected':'')+'>'+d+'</option>').join('');
+  const dl=document.getElementById('dL');if(dl)dl.innerHTML=depts.map(d=>'<option value="'+d+'">').join('');
+}
+
+function ov(id,on){document.getElementById(id).classList[on?'add':'remove']('open')}
+function gv(id){const el=document.getElementById(id);return el?el.value.trim():''}
+function sv(id,val){const el=document.getElementById(id);if(el)el.value=val||''}
+
+function openAdd(){
+  eid=null; document.getElementById('mT').textContent='新增面试记录';
+  ['fn','fc','fp','fdp','fw','fsc','fsa','fso','flv','fex','fce','fno'].forEach(id=>sv(id,''));
+  sv('fda',new Date().toISOString().split('T')[0]);
+  document.getElementById('fr').value='1';
+  document.getElementById('fst').value='待面试';
+  ov('editOv',1);
+}
+function openEdit(id){
+  eid=id; closeDetail();
+  const r=recs.find(x=>x.id===id); if(!r)return;
+  document.getElementById('mT').textContent='编辑面试记录';
+  sv('fn',r.name);sv('fc',r.contact);sv('fp',r.pos);sv('fdp',r.dept);
+  sv('fda',r.date);document.getElementById('fr').value=r.round||'1';
+  sv('fw',r.interviewer);document.getElementById('fst').value=r.status||'待面试';
+  sv('fsc',r.score);sv('fsa',r.salary);sv('fso',r.source);
+  sv('flv',r.level);sv('fex',r.exp);sv('fce',r.cert);sv('fno',r.notes);sv('fsm',r.summary);
+  ov('editOv',1);
+}
+function closeEdit(){ov('editOv',0);eid=null;}
+
+function saveRec(){
+  const name=gv('fn'),pos=gv('fp');
+  if(!name||!pos){toast('请填写姓名和职位');return;}
+  const data={name,contact:gv('fc'),pos,date:gv('fda'),
+    round:document.getElementById('fr').value,
+    interviewer:gv('fw'),status:document.getElementById('fst').value,
+    score:parseInt(gv('fsc'))||null,salary:gv('fsa'),source:gv('fso'),
+    level:gv('flv'),exp:gv('fex'),cert:gv('fce'),notes:gv('fno')};
+  if(eid){
+    const i=recs.findIndex(r=>r.id===eid);
+    if(i>=0)recs[i]={...recs[i],...data,synced:false};
+    toast('已更新，飞书同步状态已重置');
+  }else{
+    recs.push({id:uid(),...data,synced:false});
+    toast('已新增记录');
+  }
+  persist(); closeEdit(); renderStats(); render();
+}
+
+function openDetail(id){
+  const r=recs.find(x=>x.id===id); if(!r)return;
+  document.getElementById('dT').textContent=r.name+' · '+r.pos;
+  document.getElementById('dB').innerHTML=
+    '<div class="dst">基本信息</div>'+
+    '<div class="dg">'+
+    '<div class="di"><label>候选人</label><p style="font-weight:600">'+r.name+'</p></div>'+
+    '<div class="di"><label>联系方式</label><p>'+(r.contact||'—')+'</p></div>'+
+    '<div class="di"><label>应聘职位</label><p>'+r.pos+'</p></div>'+
+    '<div class="di"><label>所属部门</label><p>'+r.dept+'</p></div>'+
+    '<div class="di"><label>简历来源</label><p>'+(r.source||'—')+'</p></div>'+
+    '<div class="di"><label>期望薪资</label><p>'+(r.salary||'—')+'</p></div>'+
+    '</div>'+
+    '<div class="dst">专业背景</div>'+
+    '<div class="dg">'+
+    '<div class="di"><label>网球水平</label><p>'+(r.level||'—')+'</p></div>'+
+    '<div class="di"><label>工作年限</label><p>'+(r.exp||'—')+'</p></div>'+
+    '<div class="di" style="grid-column:1/-1"><label>证书资质</label><p>'+(r.cert||'—')+'</p></div>'+
+    '</div>'+
+    '<div class="dst">面试信息</div>'+
+    '<div class="dg">'+
+    '<div class="di"><label>面试日期</label><p>'+(r.date||'—')+'</p></div>'+
+    '<div class="di"><label>面试轮次</label><p>'+rl(r.round)+'</p></div>'+
+    '<div class="di"><label>面试官</label><p>'+(r.interviewer||'—')+'</p></div>'+
+    '<div class="di"><label>当前状态</label><p>'+sb(r.status)+'</p></div>'+
+    '<div class="di"><label>综合评分</label><p>'+se(r.score)+'</p></div>'+
+    '<div class="di"><label>飞书同步</label><p>'+(r.synced?'<span style="color:#6ee7b7">✓ 已同步</span>':'<span style="color:var(--tm)">未同步</span>')+'</p></div>'+
+    '</div>'+
+    (r.notes?'<div class="dst">面试记录 / 备注</div><div class="nbox">'+r.notes+'</div>':'');
+  document.getElementById('dEdit').onclick=()=>openEdit(id);
+  document.getElementById('dDel').onclick=()=>{
+    closeDetail(); ov('confOv',1);
+    document.getElementById('confOk').onclick=()=>{
+      recs=recs.filter(r=>r.id!==id);persist();renderStats();render();ov('confOv',0);toast('已删除');
+    };
+  };
+  document.getElementById('dSync').onclick=()=>{closeDetail();syncOne(id);};
+  ov('detailOv',1);
+}
+function closeDetail(){ov('detailOv',0);}
+
+function toast(msg){
+  const box=document.getElementById('tbox'),el=document.createElement('div');
+  el.className='toast';el.textContent=msg;box.appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+  setTimeout(()=>{el.classList.remove('on');setTimeout(()=>el.remove(),220);},2600);
+}
+
+load();
+</script>
+  </div>
+
+  <!-- 信息库 -->
+  <div class="panel" id="panel-info">
+    <h1>🎾 网球兄弟信息库</h1>
+<p class="subtitle">最后更新：2026-03-29 · 共收录 5 大类信息</p>
+
+<!-- 场馆信息 -->
+<div class="section">
+  <div class="section-header">📍 场馆信息</div>
+  <table>
+    <tr><th>项目</th><th>内容</th></tr>
+    <tr><td>球馆名称</td><td>网球兄弟马坡网球馆</td></tr>
+    <tr><td>地址</td><td>北京市顺义区马坡白马路65号</td></tr>
+    <tr><td>规模</td><td>4片室内球场，3370平米（含公摊）</td></tr>
+  </table>
+</div>
+
+<!-- 公司 & 开票信息 -->
+<div class="section">
+  <div class="section-header">🏢 公司 & 开票信息</div>
+  <table>
+    <tr><th>项目</th><th>内容</th></tr>
+    <tr><td>公司名称</td><td>北京网球兄弟俱乐部管理有限公司</td></tr>
+    <tr><td>统一社会信用代码</td><td>91110107MADKB49T4R</td></tr>
+    <tr><td>公司类型</td><td>有限责任公司（自然人投资或控股）</td></tr>
+    <tr><td>注册资本</td><td>10万元</td></tr>
+    <tr><td>成立日期</td><td>2024年05月07日</td></tr>
+    <tr><td>注册地址</td><td>北京市石景山区香山南路105号院1号楼6层629</td></tr>
+    <tr><td>营业执照登记日期</td><td>2025年03月19日</td></tr>
+  </table>
+</div>
+
+<!-- 法人信息 -->
+<div class="section">
+  <div class="section-header">👤 法人信息</div>
+  <table>
+    <tr><th>项目</th><th>内容</th></tr>
+    <tr><td>姓名</td><td>周宏钧</td></tr>
+    <tr><td>性别 / 民族</td><td>男 / 汉</td></tr>
+    <tr><td>出生日期</td><td>1969年10月30日</td></tr>
+    <tr><td>身份证号</td><td>320621196910306719</td></tr>
+    <tr><td>户籍地址</td><td>江苏省海安县雅周镇周机村二十三组32号</td></tr>
+    <tr><td>身份证有效期</td><td>2022.08.11 — 2042.08.11</td></tr>
+    <tr><td>签发机关</td><td>海安市公安局</td></tr>
+    <tr><td>联系电话</td><td>15021989008</td></tr>
+  </table>
+</div>
+
+<!-- 教练团队 -->
+<div class="section">
+  <div class="section-header">🎾 教练团队（共11位）</div>
+  <table>
+    <tr><th>姓名</th><th>水平</th><th>角色 / 身份</th><th>核心资质亮点</th></tr>
+    <tr><td><strong>孙老师</strong></td><td>—</td><td><span class="tag-role">合伙人</span></td><td>ITF高级教练、GPTCA C级、北体大硕士、国家一级运动员&裁判员、教龄16年</td></tr>
+    <tr><td><strong>朝珺教练</strong></td><td><span class="level-badge">4.0</span></td><td><span class="tag-role">联合创始人 & 教学负责人</span></td><td>PTR / 希腊IOC / 西班牙RRUGUERA认证教练</td></tr>
+    <tr><td><strong>吴教练</strong></td><td><span class="level-badge">5.0</span></td><td>教练</td><td>国家二级运动员&裁判员、USPTA认证、全国大网赛团体亚军</td></tr>
+    <tr><td><strong>Rive教练</strong></td><td><span class="level-badge">5.0</span></td><td>教练</td><td>PTR认证、原高水平校队成员、北京市区级单打冠军</td></tr>
+    <tr><td><strong>Siren教练</strong></td><td><span class="level-badge">4.5</span></td><td>教练</td><td>国家二级运动员&裁判员、中国网协D级、P&S教练、希腊IOC认证</td></tr>
+    <tr><td><strong>晓哲教练</strong></td><td><span class="level-badge">4.5</span></td><td>教练</td><td>北体大网球专项研究生、中欧L2认证、APEC青少年认证</td></tr>
+    <tr><td><strong>李教练</strong></td><td><span class="level-badge">4.5</span></td><td>教练</td><td>国家一级裁判员、RPT二级、ICI二级、ETCHFIT体能、RPT心理教练</td></tr>
+    <tr><td><strong>刘教练</strong></td><td><span class="level-badge">4.5</span></td><td>教练</td><td>首都体育学院专项、ITF青少年认证、指导国际U14女单冠军</td></tr>
+    <tr><td><strong>代教练</strong></td><td><span class="level-badge">4.5</span></td><td>教练</td><td>希腊10C认证、西南民族大学网球协会会长、2024年单双打冠军</td></tr>
+    <tr><td><strong>郭教练</strong></td><td><span class="level-badge">4.0</span></td><td>教练</td><td>国家二级运动员、ITF+RPT认证、融合西班牙&比利时体系</td></tr>
+    <tr><td><strong>Jack教练</strong></td><td><span class="level-badge">4.0</span></td><td>教练</td><td>互联网大厂签约多球课教练、天天网球（乙组）比赛主力、内容创作者</td></tr>
+  </table>
+</div>
+
+<!-- 产品方案 -->
+<div class="section">
+  <div class="section-header">📦 产品方案</div>
+  <table>
+    <tr><th>产品名</th><th>状态</th><th>核心逻辑</th><th>关键数字</th></tr>
+    <tr>
+      <td><strong>大师课</strong></td>
+      <td><span class="status-draft">草案</span></td>
+      <td>
+        体验入口 → 专项练习 → 会员留存的转化漏斗
+        <div class="product-desc">60分钟（20讲+40练），8人/节，制造"未完成感"驱动自然转化</div>
+      </td>
+      <td>
+        <div class="product-nums">
+          <span class="num-chip">¥99 非会员</span>
+          <span class="num-chip">转化价 ¥180/人</span>
+          <span class="num-chip">毛利 ¥670~1130/组</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+</div>
+  </div>
+
+</div>
+
+<script>
+// ── Panel switching ──
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── Dashboard scripts ──
+
+var now=new Date();
+var wd=['周日','周一','周二','周三','周四','周五','周六'];
+document.getElementById('dateLabel').textContent=(now.getMonth()+1)+'月'+now.getDate()+'日 '+wd[now.getDay()];
+
+var mineTasks=[
+  {id:'m1',title:'联系熊警官确认明天时间',desc:'孙老师提议联系熊警官来馆里沟通白手套改造事宜，明确哪些可改以节省费用。需要今天联系确认明天中午是否有空。',meta:'孙老师在等您回复',tag:'3/25 周二',tagType:'urgent',parentId:null},
+  {id:'m2',title:'跟进孙总合同进展',desc:'孙总说下午问一下回复您。已到25号，下周进4月，合同需要尽快敲定。如果今天没收到回复，晚上需要再催一次。',meta:'时间紧迫，需持续追踪',tag:'3/25 周二',tagType:'urgent',parentId:null},
+  {id:'m3',title:'随到随学教学框架会议',desc:'您是此事项的直接负责人。需要在会上确定随到随学的基本教学框架，会后供团队执行一两周。建议今晚准备好会议框架提案。',meta:'Roger 指定您负责',tag:'3/26 周三 下午3点',tagType:'urgent',parentId:null},
+  {id:'m4',title:'给小林报价',desc:'您承诺了"明天告诉你价格"，今天需要兑现。小林主要和莎莎上课，偶尔和您上课，根据教练不同确定价格。报价后小林会直接报名。',meta:'学员：hey-xr 小林.理想',tag:'3/25 周二',tagType:'urgent',parentId:null},
+  {id:'m5',title:'安排周五晚小林上课',desc:'小林约了本周五晚上来上课，需要确认莎莎周五晚上是否有空，并提前做好排课安排。',meta:'学员：hey-xr 小林.理想',tag:'3/28 周五前',tagType:'high',parentId:null},
+  {id:'m6',title:'成人公开课主题与时间',desc:'确定首次成人公开课的主题和时间。建议结合场馆情况和目标客群尽早拍板。',meta:'Roger 指定您负责',tag:'3/27 周四前',tagType:'high',parentId:null},
+  {id:'m7',title:'下周四 Cecilia 排课调到室内',desc:'Cecilia 过敏了，下周四（4/2）不能在室外，需要提前安排室内场地上课。',meta:'相关人：Cecilia',tag:'4/2 周四前',tagType:'high',parentId:null},
+  {id:'m13',title:'姜盼课表排课（含历史补录）',desc:'① 把姜盼今后的课排进课表；② 把过去两三周已上的课补录进课表记录。补录完成后作为费用测算的数据基础。',meta:'今日完成',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m14',title:'姜盼费用消耗测算 · 同步数据',desc:'基于课表补录结果，测算姜盼所有课时的费用消耗情况，整理好后今天同步给她。',meta:'依赖课表补录完成',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m11',title:'提供董凡轩视频',desc:'今天需要提供董凡轩的视频素材。',meta:'今日完成',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m12',title:'提供孟岩视频',desc:'今天需要提供孟岩的视频素材。',meta:'今日完成',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m10',title:'官网内容迭代',desc:'官网内容需要继续打磨，包括文案、结构、图片等各模块的优化完善。备案审核期间可同步推进内容准备。',meta:'与备案并行推进',tag:'本周内',tagType:'week',parentId:null},
+  {id:'m9',title:'官网域名 ICP 备案',desc:'已在阿里云提交备案申请，等待审核信息回复。跟进链接：https://beian.aliyun.com/pcContainer/myorder?entityId=11053004',meta:'审核中 · 稍候等待阿里云消息',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m15',title:'会员权益今天搞定',desc:'今天完成会员权益内容的梳理与确认，形成清晰的权益体系，供后续对外呈现和销售使用。',meta:'今日完成',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m16',title:'亮马河合同跟进（孙总）',desc:'跟进亮马河场地合同进展，今天与孙总确认合同条款或签署节点，推动尽快落地。',meta:'对接：孙总',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m17',title:'消防局证明材料 · 网站 + 盖章',desc:'整理消防局所需证明材料，完成网站相关内容处理并安排盖章，今天推进完成。',meta:'需要盖章',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m18',title:'会员权益标准化 · 内部沟通',desc:'将会员权益内容梳理成标准版本，今天与团队沟通对齐，确保权益体系清晰统一。',meta:'需要内部沟通',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m19',title:'过一遍现有会员名单',desc:'梳理盘点目前所有在籍会员，核对状态、课时消耗、到期时间等关键信息。',meta:'与会员权益标准化联动',tag:'今天',tagType:'urgent',parentId:null},
+  {id:'m8',title:'见面聊 · 教练候选人张若雨',desc:'张若雨，职教6年（上海快网4年+网动网球2年），水平3.5（曾4.0+），持PTR成人/青少年教练证书+体适能证书。上海CTA两冠，北京从决赛四强。她下周回家，约了下下周一见面。等她后续发完整简历。',meta:'候选人：张若雨',tag:'4/7 周一',tagType:'high',parentId:null}
+];
+var supTasks=[
+  {id:'s1',title:'各校区价格梳理确定',detail:'随到随学 + 亮马河校区价格表',right:'3/27 周四前 · 陈丹丹 & Roger'},
+  {id:'s2',title:'爽点提炼设计',detail:'王牌专项核心用户爽点，教练落实',right:'3/28 周五前 · 吴敌'},
+  {id:'s3',title:'亮马河招生策略 + 海报文案',detail:'制定招生策略，整理海报文案，对接设计',right:'3/28 周五前 · 陈丹丹'},
+  {id:'s4',title:'孙老师小班课定价方案',detail:'成人小班课，每小时500元，课包1000+，短期班/冬令营形式',right:'3/30 周日前 · 陈丹丹'},
+  {id:'s5',title:'比赛策划与执行',detail:'待确认具体比赛内容和后续安排，需回顾之前讨论',right:'待定 · 沙琪儿'}
+];
+
+var completedLog=[];var currentFilter='all';
+var dynamicTasks=[];
+var historyOpen=false;
+var nextDynId=1;
+var pendingTaskId=null;
+var pendingTaskType=null;
+
+function fmtTime(ts){var d=new Date(ts);return(d.getMonth()+1)+'月'+d.getDate()+'日 '+d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')}
+
+function loadState(){
+  try{
+    var s=localStorage.getItem('zj_dash_v6');
+    if(!s)return;
+    var st=JSON.parse(s);
+    completedLog=st.log||[];
+    dynamicTasks=st.dyn||[];
+    nextDynId=st.nid||1;
+  }catch(e){}
+}
+function saveState(){
+  try{localStorage.setItem('zj_dash_v6',JSON.stringify({log:completedLog,dyn:dynamicTasks,nid:nextDynId}))}catch(e){}
+}
+
+function getAllMineTasks(){return mineTasks.concat(dynamicTasks.filter(function(t){return t.type==='m'}))}
+function getAllSupTasks(){return supTasks.concat(dynamicTasks.filter(function(t){return t.type==='s'}))}
+function isCompleted(id){return completedLog.some(function(r){return r.id===id})}
+
+function findTask(id){
+  var t=getAllMineTasks().find(function(x){return x.id===id});
+  if(t)return{task:t,type:'m'};
+  t=getAllSupTasks().find(function(x){return x.id===id});
+  if(t)return{task:t,type:'s'};
+  return null;
+}
+
+function showModal(html){
+  document.getElementById('modal').innerHTML=html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function hideModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  pendingTaskId=null;pendingTaskType=null;
+}
+
+function showCompleteModal(id,type){
+  pendingTaskId=id;pendingTaskType=type;
+  var info=findTask(id);
+  if(!info)return;
+  var t=info.task;
+  showModal(
+    '<div class="modal-title">完成任务</div>'+
+    '<div class="modal-subtitle">'+t.title+'</div>'+
+    '<div class="modal-btns">'+
+      '<div class="modal-btn success" onclick="doComplete()">完全完成</div>'+
+      '<div class="modal-btn primary" onclick="showContinueForm()">完成并继续</div>'+
+    '</div>'+
+    '<div style="text-align:center;margin-top:12px">'+
+      '<span style="font-size:12px;color:var(--text-tertiary);cursor:pointer" onclick="hideModal()">取消</span>'+
+    '</div>'
+  );
+}
+
+function doComplete(){
+  var info=findTask(pendingTaskId);
+  if(!info)return;
+  completedLog.push({id:pendingTaskId,title:info.task.title,source:pendingTaskType==='m'?'亲自负责':'督办',completedAt:Date.now(),nextId:null});
+  saveState();hideModal();render();
+}
+
+function showContinueForm(){
+  var info=findTask(pendingTaskId);
+  if(!info)return;
+  var t=info.task;
+  var defaultTitle=t.title;
+  var defaultDesc=t.desc||t.detail||'';
+  var defaultMeta=t.meta||'';
+  showModal(
+    '<div class="modal-title">完成并创建后续任务</div>'+
+    '<div class="modal-subtitle">「'+t.title+'」已完成，设置下一步</div>'+
+    '<hr class="modal-divider">'+
+    '<div class="modal-section-label">后续任务</div>'+
+    '<div class="modal-field"><label>任务标题</label><input id="nTitle" value="'+escHtml(defaultTitle)+'"></div>'+
+    '<div class="modal-field"><label>任务描述</label><textarea id="nDesc">'+escHtml(defaultDesc)+'</textarea></div>'+
+    '<div class="modal-field"><label>备注</label><input id="nMeta" value="'+escHtml(defaultMeta)+'"></div>'+
+    '<div style="display:flex;gap:10px">'+
+      '<div class="modal-field" style="flex:1"><label>截止日期</label>'+
+        '<input type="date" id="nDate" value="'+getTomorrow()+'">'+
+      '</div>'+
+      '<div class="modal-field" style="flex:1"><label>优先级</label>'+
+        '<select id="nUrg"><option value="urgent">P0 · 必须当天完成</option><option value="high">P1 · 重要不紧急</option><option value="week" selected>P2 · 本周内</option><option value="low">P3 · 可以延后</option></select>'+
+      '</div>'+
+    '</div>'+
+    '<div class="modal-btns">'+
+      '<div class="modal-btn" onclick="hideModal()">取消</div>'+
+      '<div class="modal-btn primary" onclick="doCompleteAndContinue()">确认创建</div>'+
+    '</div>'
+  );
+}
+
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function getTomorrow(){
+  var d=new Date();d.setDate(d.getDate()+1);
+  return d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0')+'-'+d.getDate().toString().padStart(2,'0');
+}
+
+function dateToTag(dateStr){
+  if(!dateStr)return '待定';
+  var parts=dateStr.split('-');
+  var target=new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2]));
+  var today=new Date();today.setHours(0,0,0,0);
+  var diff=Math.round((target-today)/(1000*60*60*24));
+  var m=target.getMonth()+1,day=target.getDate();
+  var wk=['周日','周一','周二','周三','周四','周五','周六'];
+  if(diff===0)return '今天 '+m+'/'+day;
+  if(diff===1)return '明天 '+m+'/'+day;
+  if(diff>1&&diff<=6)return wk[target.getDay()]+' '+m+'/'+day;
+  return m+'月'+day+'日';
+}
+
+function doCompleteAndContinue(){
+  var info=findTask(pendingTaskId);
+  if(!info)return;
+  var newId='d'+nextDynId++;
+  var dateVal=document.getElementById('nDate').value;
+  var tagLabel=dateToTag(dateVal);
+  var newTask={
+    id:newId,
+    title:document.getElementById('nTitle').value||info.task.title,
+    desc:document.getElementById('nDesc').value||'',
+    meta:document.getElementById('nMeta').value||'',
+    tag:tagLabel,
+    tagType:document.getElementById('nUrg').value,
+    dueDate:dateVal,
+    parentId:pendingTaskId,
+    type:pendingTaskType
+  };
+  if(pendingTaskType==='s'){
+    newTask.detail=newTask.desc;
+    newTask.right=tagLabel+' · 续';
+  }
+  dynamicTasks.push(newTask);
+  completedLog.push({id:pendingTaskId,title:info.task.title,source:pendingTaskType==='m'?'亲自负责':'督办',completedAt:Date.now(),nextId:newId,nextTitle:newTask.title});
+  saveState();hideModal();render();
+}
+
+function undoComplete(id){
+  var idx=completedLog.findIndex(function(r){return r.id===id});
+  if(idx<0)return;
+  var entry=completedLog[idx];
+  if(entry.nextId){
+    var di=dynamicTasks.findIndex(function(t){return t.id===entry.nextId});
+    if(di>=0)dynamicTasks.splice(di,1);
+    var ci=completedLog.findIndex(function(r){return r.id===entry.nextId});
+    if(ci>=0)completedLog.splice(ci,1);
+  }
+  completedLog.splice(idx,1);
+  saveState();render();
+}
+
+function updateStats(){
+  var allM=getAllMineTasks(),allS=getAllSupTasks();
+  var total=allM.length+allS.length;
+  var doneN=completedLog.length;
+  var urgLeft=allM.filter(function(t){return !isCompleted(t.id)&&(t.tagType==='urgent'||t.tagType==='high')}).length;
+  var todoLeft=total-doneN;
+  document.getElementById('urgentCount').textContent=urgLeft;
+  document.getElementById('totalCount').textContent=Math.max(0,todoLeft);
+  document.getElementById('doneCount').textContent=doneN;
+  document.getElementById('progressText').textContent=doneN+' / '+total+' 完成';
+  document.getElementById('progressFill').style.width=total?Math.round(doneN/total*100)+'%':'0%';
+  document.getElementById('mineCount').textContent=allM.filter(function(t){return !isCompleted(t.id)}).length+' 项待办';
+  document.getElementById('supCount').textContent=allS.filter(function(t){return !isCompleted(t.id)}).length+' 项跟进';
+  document.getElementById('historyCount').textContent=doneN+' 项';
+}
+
+function setFilter(f){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(function(b){
+    b.classList.toggle('active', b.dataset.filter===f);
+  });
+  render();
+}
+function matchesFilter(t){
+  if(currentFilter==='all')return true;
+  if(currentFilter==='today')return t.tagType==='urgent';
+  if(currentFilter==='week')return t.tagType==='high';
+  if(currentFilter==='later')return t.tagType==='week'||t.tagType==='low';
+  return true;
+}
+function getPriority(t){
+  if(t.tagType==='urgent')return{cls:'p-today',label:'今天必须完成',sub:'不能拖'};
+  if(t.tagType==='high')return{cls:'p-week',label:'本周完成',sub:'重要不紧急'};
+  if(t.tagType==='week')return{cls:'p-month',label:'本月完成',sub:'本月内处理'};
+  return{cls:'p-later',label:'可以延后',sub:'暂不紧迫'};
+}
+function renderMine(){
+  var c=document.getElementById('mineTasks');c.innerHTML='';
+  getAllMineTasks().filter(function(t){return !isCompleted(t.id)&&matchesFilter(t)}).forEach(function(t){
+    var d=document.createElement('div');d.className='task-card';
+    var chainHtml=t.parentId?'<div class="task-chain">续 · 来自上一个任务</div>':'';
+    var p=getPriority(t);
+    var prioHtml='<div class="priority-bar '+p.cls+'"><div class="priority-dot"></div><span class="priority-label">'+p.label+'</span><span class="priority-sub">'+p.sub+'</span></div>';
+    d.innerHTML=
+      '<div class="task-top"><div class="task-left">'+
+      '<div class="cb" data-id="'+t.id+'" data-type="m"></div>'+
+      '<div class="task-title">'+t.title+'</div></div>'+
+      '<span class="tag '+t.tagType+'">'+t.tag+'</span></div>'+
+      '<div class="task-desc">'+t.desc+'</div>'+
+      (t.meta?'<div class="task-meta">'+t.meta+'</div>':'')+chainHtml+prioHtml;
+    c.appendChild(d);
+  });
+}
+
+function renderSup(){
+  var c=document.getElementById('supTasks');c.innerHTML='';
+  getAllSupTasks().filter(function(t){return !isCompleted(t.id)}).forEach(function(t){
+    var d=document.createElement('div');d.className='sup-card';
+    d.innerHTML=
+      '<div class="sup-cb" data-id="'+t.id+'" data-type="s"></div>'+
+      '<div class="sup-content"><div class="sup-top">'+
+      '<div class="sup-title">'+t.title+'</div>'+
+      '<div class="sup-right">'+(t.right||'')+'</div></div>'+
+      '<div class="sup-detail">'+(t.detail||t.desc||'')+'</div></div>';
+    c.appendChild(d);
+  });
+}
+
+function renderHistory(){
+  var c=document.getElementById('historyList');c.innerHTML='';
+  if(!completedLog.length){c.innerHTML='<div class="h-empty">还没有完成的事项，加油！</div>';return}
+  var sorted=completedLog.slice().sort(function(a,b){return b.completedAt-a.completedAt});
+  sorted.forEach(function(item){
+    var d=document.createElement('div');d.className='h-card';d.setAttribute('data-rid',item.id);
+    var chainHtml=item.nextTitle?'<div class="h-chain">→ 后续：'+item.nextTitle+'</div>':'';
+    d.innerHTML=
+      '<div class="h-check"></div>'+
+      '<div class="h-content"><div class="h-title">'+item.title+'</div>'+chainHtml+'</div>'+
+      '<div class="h-right"><div class="h-time">'+fmtTime(item.completedAt)+'</div>'+
+      '<div class="h-source">'+item.source+'</div></div>';
+    c.appendChild(d);
+  });
+}
+
+function render(){renderMine();renderSup();renderHistory();updateStats()}
+
+document.addEventListener('click',function(e){
+  var cb=e.target.closest('.cb,.sup-cb');
+  if(cb){showCompleteModal(cb.dataset.id,cb.dataset.type);return}
+  var hcard=e.target.closest('.h-card');
+  if(hcard){
+    var rid=hcard.getAttribute('data-rid');
+    if(confirm('要撤销这条完成记录吗？（如有关联的后续任务也会一并删除）')){undoComplete(rid)}
+  }
+});
+
+document.getElementById('toggleBtn').addEventListener('click',function(){
+  historyOpen=!historyOpen;
+  document.getElementById('historyList').style.display=historyOpen?'block':'none';
+  document.getElementById('toggleLabel').textContent=historyOpen?'收起':'展开';
+  document.getElementById('toggleArrow').className='arrow'+(historyOpen?' open':'');
+});
+
+document.getElementById('modalOverlay').addEventListener('click',function(e){
+  if(e.target===this)hideModal();
+});
+
+loadState();render();
+
+
+// ── Goals / Training scripts ──
+var trainState = JSON.parse(localStorage.getItem('zj_train_v1') || '{"done":[],"feedback":[]}');
+
+function saveTrain() { localStorage.setItem('zj_train_v1', JSON.stringify(trainState)); }
+
+function renderTrain() {
+  var done = trainState.done || [];
+  [1,2,3,4].forEach(function(i) {
+    var dot = document.getElementById('t'+i+'dot');
+    var txt = document.getElementById('t'+i+'text');
+    if (!dot || !txt) return;
+    if (done.includes(i)) {
+      dot.className = 'ms-dot ms-done';
+      dot.textContent = '✓';
+      txt.style.textDecoration = 'line-through';
+      txt.style.opacity = '0.5';
+    } else {
+      dot.className = 'ms-dot ms-todo';
+      dot.textContent = '';
+      txt.style.textDecoration = '';
+      txt.style.opacity = '';
+    }
+  });
+  var pct = Math.round(done.length / 4 * 100);
+  document.getElementById('trainFill').style.width = pct + '%';
+  document.getElementById('trainCount').textContent = done.length + ' / 4 次';
+}
+
+document.addEventListener('click', function(e) {
+  var ms = e.target.closest('#trainList .milestone');
+  if (ms) {
+    var idx = Array.from(ms.parentNode.children).indexOf(ms) + 1;
+    var done = trainState.done || [];
+    var pos = done.indexOf(idx);
+    if (pos >= 0) done.splice(pos, 1); else done.push(idx);
+    trainState.done = done;
+    saveTrain(); renderTrain();
+  }
+});
+
+function addFeedback() {
+  var input = document.getElementById('feedbackInput');
+  var text = input.value.trim();
+  if (!text) return;
+  var feedback = trainState.feedback || [];
+  feedback.unshift({ text: text, time: Date.now() });
+  if (feedback.length > 20) feedback = feedback.slice(0, 20);
+  trainState.feedback = feedback;
+  saveTrain(); renderFeedback();
+  input.value = '';
+}
+
+document.getElementById('feedbackInput') && document.getElementById('feedbackInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') addFeedback();
+});
+
+function fmtDate(ts) {
+  var d = new Date(ts);
+  return (d.getMonth()+1) + '/' + d.getDate() + ' ' + d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+
+function renderFeedback() {
+  var list = document.getElementById('feedbackList');
+  if (!list) return;
+  var feedback = trainState.feedback || [];
+  if (!feedback.length) {
+    list.innerHTML = '<div style="font-size:12px;color:var(--shell-muted);padding:8px 0">还没有训练记录，开始记录吧</div>';
+    return;
+  }
+  list.innerHTML = feedback.map(function(f) {
+    return '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--shell-border);font-size:13px">' +
+      '<span>' + f.text + '</span>' +
+      '<span style="font-size:11px;color:var(--shell-muted);white-space:nowrap;flex-shrink:0">' + fmtDate(f.time) + '</span>' +
+    '</div>';
+  }).join('');
+}
+
+// ── Interview scripts ──
+
+const SK='tb_iv5', PROXY='http://127.0.0.1:7655';
+let recs=[], eid=null, pg=1, proxyOk=false;
+const PS=12;
+
+function load(){
+  try{recs=JSON.parse(localStorage.getItem(SK)||'[]');}catch(e){recs=[];}
+  if(!recs.length) seed();
+  render(); renderStats(); checkProxy();
+}
+function persist(){localStorage.setItem(SK,JSON.stringify(recs));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function nextMon(){const d=new Date();d.setDate(d.getDate()+((1-d.getDay()+14)%7)+7);return d.toISOString().split('T')[0]}
+
+function seed(){
+  recs=[
+    {id:uid(),name:'张若雨',contact:'（待补充）',pos:'网球教练',dept:'教学部',
+      date:nextMon(),round:'1',interviewer:'待定',status:'待面试',
+      score:null,salary:'待沟通',source:'主动应聘',level:'3.5（之前4.0+）',exp:'6年',
+      cert:'PTR成人青少年教练证书、青少年体适能教练证书',summary:'从业6年，上海快网4年+北京网动2年，持PTR双证，CTA比赛冠军，水平3.5（之前4.0+）。沟通主动态度积极，但简历未交、联系方式待确认。面试安排下下周一，需跟进时间地点。整体值得见面。',synced:false,
+      notes:`自我介绍（微信沟通，昨天23:56）：
+毕业于北京电影学院专科，从小练习网球。
+
+工作经历：
+• 上海快网：4年
+• 北京网动网球：2年+
+
+比赛成绩：
+• 上海CTA比赛：2次冠军
+• 北京从决赛：四强
+
+待跟进：
+- 确认具体面试时间和地点
+- 获取手机号 / 完整简历
+- 了解薪资期望、到岗时间`},{
+    id:uid(),name:'王啸',contact:'微信（已添加）',pos:'兼职网球教练',dept:'教学部',
+    date:'',round:'1',interviewer:'甄总',status:'进行中',
+    score:null,salary:'150元/小时，周结',source:'球友介绍',level:'5.0（国家一级运动员）',exp:'10年以上北京队训练',
+    cert:'国家一级网球运动员、PTR网球裁判员、网球二级裁判',summary:'北体硕士，国家一级运动员，水平5.0，ITF国际赛8强。兼职报价150元/小时，周六日可带训马坡。教学理念清晰，强调认知而非情绪价值，自评严格。沟通短板明显，非体育话题表达吃力。周日马坡已约见面。',synced:false,
+    notes:`基本信息：
+男，1998年生，北京体育大学 运动训练/网球专项 本科+硕士（2019届）
+现役运动员，北京队训练，现华体公司实习，月薪约四五千元，北京本地家庭支持
+
+来源：球友口碑介绍
+
+比赛成绩：
+• 2016-2018年 全国网球Nike杯多站
+• 2016年 国际青少年坪山站ITF 8强
+• 2016年 国际青少年京山站ITF 32强
+• 获网球一级运动员证书（全国比赛前六名）
+• 2025年天天有网球紫荆之巅俱乐部5.0成员
+• 曾赴温哥华海外训练
+
+教学情况：
+• 少量私人教学经验，课时费300元/小时
+• 可教水平：2.5~4.5
+• 希望周六日带训，场地马坡
+
+面试安排：周日12点后，马坡
+
+面试考察：
+【教学理念】核心是认知，强调路线预判和自我调节；认为俱乐部普遍只提供情绪价值；自评教学风格比较严格
+【职业规划】现实习于体育公司，家在北京压力小，自称简单纯粹的运动员
+【沟通表达】体育领域能说，非体育领域表达吃力
+【岗位匹配】对市面俱乐部了解有限，学习意愿强，具备英语能力`
+  },{
+    id:uid(),name:'闫晓萌',contact:'15301061913 / 15301061913@163.com',pos:'网球教练',dept:'教学部',
+      date:'',round:'1',interviewer:'待定',status:'未通过',
+      score:null,salary:'待沟通',source:'Boss直聘',level:'国家二级网球运动员',exp:'7年+',
+      cert:'国家二级网球运动员、国家二级网球裁判、国家级社会体育指导员、普通话二级甲等（90.1分）',summary:'北体运动训练本科，执教7年+，三证在手，综合背景扎实。因薪资预期差距较大，双方友好结束合作洽谈。关系维护良好，对方表示日后仍有合作可能，可列入后备人才库。',synced:false,
+      notes:`基本信息：
+女，1995.06.14，山西运城，现居北京，身高174cm
+
+教育背景：
+北京体育大学 运动训练本科（双一流）2012-2016
+主修：网球专项训练、运动解剖学、运动心理学、体育英语等
+
+工作经历：
+• 2016.07至今 网球教练（成人全阶段训练及比赛技战术，执教7年+）
+• 2015.09-2016.01 清华大学培训部 网球教练
+• 2015.03-2015.07 北京昌平回龙观第二小学 网球老师（实习，获优秀教练员）
+• 2013.03-2013.12 北京弘毅投资有限公司 行政助理（实习）
+
+荣誉：
+• 北京体育大学2013春季 女子双打第一名、单打第三名
+• 北京体育大学2013秋季 女子双打第二名、单打第二名
+• 2015年北京市中小学生网球比赛优秀教练员
+• 2014-2015年校级三好学生，三等奖学金
+
+简历来源：Boss直聘，有效期至2026.06.28`}
+  ];
+  persist();
+}
+
+async function checkProxy(){
+  const dot=document.getElementById('dot'),msg=document.getElementById('fmsg'),btn=document.getElementById('syncAllBtn');
+  dot.className='dot chk'; msg.textContent='检测中...'; msg.className='fmsg';
+  try{
+    await fetch(PROXY+'/sync',{method:'OPTIONS',signal:AbortSignal.timeout(2000)});
+    proxyOk=true; dot.className='dot ok';
+    msg.textContent='✓ 中转服务运行中，可以同步'; msg.className='fmsg ok';
+    btn.disabled=false;
+  }catch(e){
+    proxyOk=false; dot.className='dot err';
+    msg.textContent='未检测到中转服务，请先在终端启动 feishu_proxy.py'; msg.className='fmsg err';
+    btn.disabled=true;
+  }
+}
+
+async function syncOne(id){
+  if(!proxyOk){toast('请先在终端启动 feishu_proxy.py');return false;}
+  const r=recs.find(x=>x.id===id); if(!r)return false;
+  try{
+    const res=await fetch(PROXY+'/sync',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(r),signal:AbortSignal.timeout(8000)});
+    const d=await res.json();
+    if(d.ok){
+      const i=recs.findIndex(x=>x.id===id);
+      recs[i].synced=true; recs[i].feishuId=d.record_id;
+      persist(); render(); renderStats();
+      toast('✓ '+r.name+' 已同步到飞书'); return true;
+    }else{toast('✗ '+d.msg); return false;}
+  }catch(e){toast('✗ 连接中转服务失败，请检查终端'); return false;}
+}
+
+async function syncAll(){
+  const un=recs.filter(r=>!r.synced);
+  if(!un.length){toast('所有记录已同步');return;}
+  const btn=document.getElementById('syncAllBtn');
+  btn.disabled=true; btn.textContent='同步中...';
+  let ok=0,fail=0;
+  for(const r of un){(await syncOne(r.id))?ok++:fail++;}
+  btn.disabled=false; btn.textContent='⬆ 全量同步';
+  toast('完成：'+ok+' 条成功'+(fail?' · '+fail+' 条失败':''));
+}
+
+const RL={'1':'一面','2':'二面','3':'三面','HR面':'HR面'};
+function rl(r){return RL[r]||r}
+function sb(s){const m={'待面试':'b1','进行中':'b2','通过':'b3','未通过':'b4','已发Offer':'b5'};return'<span class="badge '+(m[s]||'b1')+'">'+s+'</span>'}
+function se(s){if(!s)return'<span class="sc sn">—</span>';return'<span class="sc '+(s>=8?'sh':s>=5?'sm':'sl')+'">'+s+'</span>'}
+function syi(r){return r.synced?'<span style="color:#6ee7b7;font-size:14px">✓</span>':'<span style="color:rgba(255,255,255,.2);font-size:14px">○</span>'}
+
+function renderStats(){
+  const t=recs.length,
+    pnd=recs.filter(r=>r.status==='待面试'||r.status==='进行中').length,
+    pa=recs.filter(r=>r.status==='通过'||r.status==='已发Offer').length,
+    sy=recs.filter(r=>r.synced).length;
+  document.getElementById('stats').innerHTML=
+    '<div class="stat"><div class="stat-l">总记录</div><div class="stat-v" style="color:#fcd34d">'+t+'</div></div>'+
+    '<div class="stat"><div class="stat-l">待处理</div><div class="stat-v" style="color:#fcd34d">'+pnd+'</div></div>'+
+    '<div class="stat"><div class="stat-l">通过人数</div><div class="stat-v" style="color:#6ee7b7">'+pa+'</div></div>'+
+    '<div class="stat"><div class="stat-l">已同步飞书</div><div class="stat-v" style="color:#c4b5fd">'+sy+'</div></div>';
+}
+
+function filtered(){
+  const q=document.getElementById('q').value.toLowerCase();
+  const fs=document.getElementById('fs').value,fd=document.getElementById('fd').value;
+  return recs.filter(r=>{
+    if(q&&!(r.name+r.pos+r.dept+(r.interviewer||'')).toLowerCase().includes(q))return false;
+    if(fs&&r.status!==fs)return false;
+    if(fd&&r.dept!==fd)return false;
+    return true;
+  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+}
+
+function render(){
+  const all=filtered(),tot=all.length,tp=Math.max(1,Math.ceil(tot/PS));
+  if(pg>tp)pg=1;
+  const rows=all.slice((pg-1)*PS,pg*PS);
+  document.getElementById('empty').style.display=rows.length?'none':'block';
+  document.getElementById('tbody').innerHTML=rows.map(r=>
+    '<tr onclick="openDetail(\''+r.id+'\')">'+
+    '<td style="font-weight:600;color:var(--cream)">'+r.name+'</td>'+
+    '<td style="color:var(--cream2)">'+r.pos+'</td>'+
+    '<td style="color:var(--tm);font-size:12px">'+(r.date||'—')+'</td>'+
+    '<td>'+rl(r.round)+'</td>'+
+    '<td style="font-size:12px;color:var(--cream2);white-space:normal;line-height:1.5;max-width:240px">'+(r.summary||'')+'</td>'+
+    '<td>'+sb(r.status)+'</td>'+
+    '<td style="color:var(--tm)">'+(r.interviewer||'—')+'</td>'+
+    '<td>'+se(r.score)+'</td>'+
+    '<td style="text-align:center">'+syi(r)+'</td>'+
+    '<td onclick="event.stopPropagation()"><button class="btn btn-xs btn-ghost" onclick="openEdit(\''+r.id+'\')">编辑</button></td>'+
+    '</tr>').join('');
+  const el=document.getElementById('pgr');
+  if(!tot){el.innerHTML='';return;}
+  let b='';for(let i=1;i<=tp;i++)b+='<button class="pb'+(i===pg?' on':'')+'" onclick="pg='+i+';render()">'+i+'</button>';
+  el.innerHTML='<span>共 '+tot+' 条记录</span><div class="pgr-b">'+b+'</div>';
+  const depts=[...new Set(recs.map(r=>r.dept).filter(Boolean))].sort();
+  const sel=document.getElementById('fd'),cur=sel.value;
+  sel.innerHTML='<option value="">全部部门</option>'+depts.map(d=>'<option'+(d===cur?' selected':'')+'>'+d+'</option>').join('');
+  const dl=document.getElementById('dL');if(dl)dl.innerHTML=depts.map(d=>'<option value="'+d+'">').join('');
+}
+
+function ov(id,on){document.getElementById(id).classList[on?'add':'remove']('open')}
+function gv(id){const el=document.getElementById(id);return el?el.value.trim():''}
+function sv(id,val){const el=document.getElementById(id);if(el)el.value=val||''}
+
+function openAdd(){
+  eid=null; document.getElementById('mT').textContent='新增面试记录';
+  ['fn','fc','fp','fdp','fw','fsc','fsa','fso','flv','fex','fce','fno'].forEach(id=>sv(id,''));
+  sv('fda',new Date().toISOString().split('T')[0]);
+  document.getElementById('fr').value='1';
+  document.getElementById('fst').value='待面试';
+  ov('editOv',1);
+}
+function openEdit(id){
+  eid=id; closeDetail();
+  const r=recs.find(x=>x.id===id); if(!r)return;
+  document.getElementById('mT').textContent='编辑面试记录';
+  sv('fn',r.name);sv('fc',r.contact);sv('fp',r.pos);sv('fdp',r.dept);
+  sv('fda',r.date);document.getElementById('fr').value=r.round||'1';
+  sv('fw',r.interviewer);document.getElementById('fst').value=r.status||'待面试';
+  sv('fsc',r.score);sv('fsa',r.salary);sv('fso',r.source);
+  sv('flv',r.level);sv('fex',r.exp);sv('fce',r.cert);sv('fno',r.notes);sv('fsm',r.summary);
+  ov('editOv',1);
+}
+function closeEdit(){ov('editOv',0);eid=null;}
+
+function saveRec(){
+  const name=gv('fn'),pos=gv('fp');
+  if(!name||!pos){toast('请填写姓名和职位');return;}
+  const data={name,contact:gv('fc'),pos,date:gv('fda'),
+    round:document.getElementById('fr').value,
+    interviewer:gv('fw'),status:document.getElementById('fst').value,
+    score:parseInt(gv('fsc'))||null,salary:gv('fsa'),source:gv('fso'),
+    level:gv('flv'),exp:gv('fex'),cert:gv('fce'),notes:gv('fno')};
+  if(eid){
+    const i=recs.findIndex(r=>r.id===eid);
+    if(i>=0)recs[i]={...recs[i],...data,synced:false};
+    toast('已更新，飞书同步状态已重置');
+  }else{
+    recs.push({id:uid(),...data,synced:false});
+    toast('已新增记录');
+  }
+  persist(); closeEdit(); renderStats(); render();
+}
+
+function openDetail(id){
+  const r=recs.find(x=>x.id===id); if(!r)return;
+  document.getElementById('dT').textContent=r.name+' · '+r.pos;
+  document.getElementById('dB').innerHTML=
+    '<div class="dst">基本信息</div>'+
+    '<div class="dg">'+
+    '<div class="di"><label>候选人</label><p style="font-weight:600">'+r.name+'</p></div>'+
+    '<div class="di"><label>联系方式</label><p>'+(r.contact||'—')+'</p></div>'+
+    '<div class="di"><label>应聘职位</label><p>'+r.pos+'</p></div>'+
+    '<div class="di"><label>所属部门</label><p>'+r.dept+'</p></div>'+
+    '<div class="di"><label>简历来源</label><p>'+(r.source||'—')+'</p></div>'+
+    '<div class="di"><label>期望薪资</label><p>'+(r.salary||'—')+'</p></div>'+
+    '</div>'+
+    '<div class="dst">专业背景</div>'+
+    '<div class="dg">'+
+    '<div class="di"><label>网球水平</label><p>'+(r.level||'—')+'</p></div>'+
+    '<div class="di"><label>工作年限</label><p>'+(r.exp||'—')+'</p></div>'+
+    '<div class="di" style="grid-column:1/-1"><label>证书资质</label><p>'+(r.cert||'—')+'</p></div>'+
+    '</div>'+
+    '<div class="dst">面试信息</div>'+
+    '<div class="dg">'+
+    '<div class="di"><label>面试日期</label><p>'+(r.date||'—')+'</p></div>'+
+    '<div class="di"><label>面试轮次</label><p>'+rl(r.round)+'</p></div>'+
+    '<div class="di"><label>面试官</label><p>'+(r.interviewer||'—')+'</p></div>'+
+    '<div class="di"><label>当前状态</label><p>'+sb(r.status)+'</p></div>'+
+    '<div class="di"><label>综合评分</label><p>'+se(r.score)+'</p></div>'+
+    '<div class="di"><label>飞书同步</label><p>'+(r.synced?'<span style="color:#6ee7b7">✓ 已同步</span>':'<span style="color:var(--tm)">未同步</span>')+'</p></div>'+
+    '</div>'+
+    (r.notes?'<div class="dst">面试记录 / 备注</div><div class="nbox">'+r.notes+'</div>':'');
+  document.getElementById('dEdit').onclick=()=>openEdit(id);
+  document.getElementById('dDel').onclick=()=>{
+    closeDetail(); ov('confOv',1);
+    document.getElementById('confOk').onclick=()=>{
+      recs=recs.filter(r=>r.id!==id);persist();renderStats();render();ov('confOv',0);toast('已删除');
+    };
+  };
+  document.getElementById('dSync').onclick=()=>{closeDetail();syncOne(id);};
+  ov('detailOv',1);
+}
+function closeDetail(){ov('detailOv',0);}
+
+function toast(msg){
+  const box=document.getElementById('tbox'),el=document.createElement('div');
+  el.className='toast';el.textContent=msg;box.appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+  setTimeout(()=>{el.classList.remove('on');setTimeout(()=>el.remove(),220);},2600);
+}
+
+load();
+
+
+// ── Init ──
+loadState(); render(); renderTrain(); renderFeedback();
+</script>
+</body>
+</html>
